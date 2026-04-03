@@ -3,875 +3,1234 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Koperasi Tiga Berlian – Solusi Keuangan Premium">
     <title>Koperasi Tiga Berlian</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <style>
+        /* ══════════════════════════════════════════
+           RESET & ROOT
+        ══════════════════════════════════════════ */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
         :root {
-            --bg-base: #ffffff;
-            --bg-surface: #fafafa;
-            --bg-dark: #0a0a0a;
-            
-            --text-main: #111827;
-            --text-muted: #6b7280;
-            --text-light: #f9fafb;
-            
-            --accent-primary: #dc2626;  /* Deep Red */
-            --accent-glow: rgba(220, 38, 38, 0.2);
-            --accent-gradient: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-            
-            --border-light: #f3f4f6;
-            --border-dark: #262626;
-
-            --radius-sm: 12px;
-            --radius-md: 20px;
-            --radius-lg: 32px;
-            --radius-full: 9999px;
-
-            --nav-height: 90px;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
+            --crimson:      #B91C1C;
+            --crimson-mid:  #DC2626;
+            --crimson-dark: #7F1D1D;
+            --crimson-pale: #FEF2F2;
+            --gold:         #C9973A;
+            --gold-light:   #F0C96A;
+            --bg:           #080504;
+            --bg-2:         #100806;
+            --surface:      rgba(255,255,255,0.03);
+            --border:       rgba(255,255,255,0.07);
+            --border-red:   rgba(185,28,28,0.25);
+            --text:         rgba(255,255,255,0.92);
+            --text-muted:   rgba(255,255,255,0.44);
+            --text-dim:     rgba(255,255,255,0.22);
+            --font-body:    'Sora', sans-serif;
+            --font-display: 'Cormorant Garamond', serif;
+            --nav-h:        76px;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-base);
-            color: var(--text-main);
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
             overflow-x: hidden;
         }
 
-        h1, h2, h3, h4, h5, h6 {
-            font-family: 'Outfit', sans-serif;
-            letter-spacing: -0.03em;
-        }
-
-        a {
-            text-decoration: none;
-            color: inherit;
-        }
-
-        ul {
-            list-style: none;
-        }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
 
         .container {
-            max-width: 1280px;
+            max-width: 1240px;
             margin: 0 auto;
-            padding: 0 32px;
+            padding: 0 28px;
         }
 
-        /* ----- ANIMATIONS ----- */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes float {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-            100% { transform: translateY(0px); }
-        }
-        
-        @keyframes pulseGlow {
-            0% { box-shadow: 0 0 0 0 var(--accent-glow); }
-            70% { box-shadow: 0 0 0 20px rgba(220, 38, 38, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
-        }
-
-        .animate-up {
-            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
-        }
-
-        .delay-1 { animation-delay: 0.1s; }
-        .delay-2 { animation-delay: 0.2s; }
-        .delay-3 { animation-delay: 0.3s; }
-
-        /* ----- BUTTONS ----- */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 16px 32px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.05rem;
-            font-weight: 600;
-            border-radius: var(--radius-full);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-            border: 2px solid transparent;
-            position: relative;
+        /* ══════════════════════════════════════════
+           AMBIENT BACKGROUND
+        ══════════════════════════════════════════ */
+        .ambient {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
             overflow: hidden;
-            z-index: 1;
         }
 
-        .btn-primary {
-            background: var(--text-main);
-            color: var(--text-light);
-            box-shadow: 0 10px 20px -10px rgba(0,0,0,0.3);
+        .ambient-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
         }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 25px -10px rgba(0,0,0,0.4);
-            background: #000;
+        .blob-1 {
+            width: 580px; height: 580px;
+            top: -15%; left: -12%;
+            background: radial-gradient(circle, rgba(185,28,28,0.28) 0%, transparent 65%);
+            animation: drift1 25s ease-in-out infinite alternate;
         }
 
-        .btn-accent {
-            background: var(--accent-gradient);
-            color: white;
-            box-shadow: 0 10px 25px -10px var(--accent-primary);
-            animation: pulseGlow 3s infinite;
+        .blob-2 {
+            width: 460px; height: 460px;
+            bottom: -10%; right: -8%;
+            background: radial-gradient(circle, rgba(127,29,29,0.2) 0%, transparent 65%);
+            animation: drift2 30s ease-in-out infinite alternate;
         }
 
-        .btn-accent:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 30px -10px var(--accent-primary);
+        .blob-3 {
+            width: 300px; height: 300px;
+            top: 40%; right: 15%;
+            background: radial-gradient(circle, rgba(201,151,58,0.1) 0%, transparent 65%);
+            animation: drift1 35s ease-in-out infinite alternate-reverse;
         }
 
-        .btn-outline {
-            background: transparent;
-            border-color: var(--border-light);
-            color: var(--text-main);
+        @keyframes drift1 { to { transform: translate(40px, 60px); } }
+        @keyframes drift2 { to { transform: translate(-50px, -40px); } }
+
+        /* Fine dot grid */
+        .dot-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
         }
 
-        .btn-outline:hover {
-            border-color: var(--text-main);
-            background: var(--bg-surface);
-        }
-
-        /* ----- NAVBAR ----- */
+        /* ══════════════════════════════════════════
+           NAVBAR
+        ══════════════════════════════════════════ */
         .navbar {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: var(--nav-height);
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid transparent;
+            top: 0; left: 0; right: 0;
+            height: var(--nav-h);
             z-index: 1000;
-            transition: all 0.4s ease;
+            transition: background 0.35s, border-color 0.35s;
         }
 
         .navbar.scrolled {
-            height: 75px;
-            border-color: rgba(0,0,0,0.05);
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(8,5,4,0.88);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
         }
 
-        .nav-container {
+        .nav-inner {
             display: flex;
             align-items: center;
             justify-content: space-between;
             height: 100%;
         }
 
-        .nav-logo {
+        /* Logo */
+        .logo {
             display: flex;
             align-items: center;
             gap: 12px;
-            font-family: 'Outfit', sans-serif;
-            font-weight: 800;
-            font-size: 1.4rem;
-            color: var(--text-main);
-            letter-spacing: -0.02em;
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
         }
 
-        .nav-logo .logo-icon {
+        .logo-gem {
+            width: 38px; height: 38px;
+            background: var(--crimson);
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 36px;
-            height: 36px;
-            background: var(--accent-gradient);
-            color: white;
-            border-radius: 10px;
-            font-size: 1.1rem;
-            box-shadow: 0 4px 12px var(--accent-glow);
+            font-size: 15px;
+            color: #fff;
+            position: relative;
+            box-shadow: 0 4px 18px rgba(185,28,28,0.45);
+            flex-shrink: 0;
         }
 
+        .logo-gem::after {
+            content: '';
+            position: absolute;
+            top: -3px; right: -3px;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--gold-light);
+            border: 2px solid var(--bg);
+        }
+
+        .logo-text { display: flex; flex-direction: column; line-height: 1; }
+        .logo-name { font-size: 18px; font-weight: 700; color: #fff; }
+        .logo-name span { color: var(--gold-light); }
+        .logo-sub {
+            font-family: var(--font-body);
+            font-size: 9.5px;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        /* Nav links */
         .nav-links {
             display: flex;
-            gap: 40px;
+            align-items: center;
+            gap: 36px;
         }
 
         .nav-links a {
-            font-family: 'Outfit', sans-serif;
-            font-size: 1rem;
+            font-size: 13.5px;
             font-weight: 500;
             color: var(--text-muted);
-            transition: color 0.3s;
+            letter-spacing: 0.01em;
+            transition: color 0.2s;
             position: relative;
         }
 
         .nav-links a::after {
             content: '';
             position: absolute;
-            bottom: -4px;
-            left: 0;
-            width: 0%;
-            height: 2px;
-            background: var(--accent-primary);
-            transition: width 0.3s ease;
-            border-radius: 2px;
+            bottom: -4px; left: 0; right: 0;
+            height: 1px;
+            background: var(--gold-light);
+            transform: scaleX(0);
+            transition: transform 0.25s;
+            transform-origin: left;
         }
 
-        .nav-links a:hover {
-            color: var(--text-main);
-        }
+        .nav-links a:hover { color: #fff; }
+        .nav-links a:hover::after { transform: scaleX(1); }
 
-        .nav-links a:hover::after {
-            width: 100%;
-        }
+        /* Nav actions */
+        .nav-actions { display: flex; align-items: center; gap: 12px; }
 
-        .nav-actions {
-            display: flex;
-            gap: 16px;
+        .btn-ghost {
+            padding: 9px 20px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: none;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s, background 0.2s;
+            display: inline-flex;
             align-items: center;
-        }
-        
-        .nav-actions .btn {
-            padding: 10px 24px;
-            font-size: 0.95rem;
+            gap: 7px;
         }
 
-        /* ----- PREMIUM HERO NO CARD ----- */
+        .btn-ghost:hover {
+            border-color: rgba(255,255,255,0.2);
+            color: #fff;
+            background: rgba(255,255,255,0.04);
+        }
+
+        .btn-cta {
+            padding: 10px 22px;
+            background: var(--crimson);
+            border-radius: 100px;
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.18s, box-shadow 0.2s;
+            box-shadow: 0 4px 20px rgba(185,28,28,0.38);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+        }
+
+        .btn-cta:hover {
+            background: var(--crimson-mid);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(185,28,28,0.48);
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            z-index: 1010;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 24px; height: 2px;
+            background: var(--text-muted);
+            border-radius: 2px;
+            transition: all 0.28s;
+        }
+
+        .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); background: #fff; }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); background: #fff; }
+
+        /* Mobile drawer */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 999;
+            background: rgba(8,5,4,0.97);
+            backdrop-filter: blur(24px);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 36px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .mobile-menu.open {
+            display: flex;
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .mobile-menu a {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+
+        .mobile-menu a:hover { color: #fff; }
+
+        .mobile-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 240px;
+            margin-top: 16px;
+        }
+
+        .mobile-actions .btn-ghost,
+        .mobile-actions .btn-cta {
+            width: 100%;
+            justify-content: center;
+            padding: 14px 20px;
+            font-size: 14px;
+        }
+
+        /* ══════════════════════════════════════════
+           HERO
+        ══════════════════════════════════════════ */
         .hero {
             position: relative;
+            z-index: 1;
             min-height: 100vh;
             display: flex;
             align-items: center;
-            padding-top: var(--nav-height);
-            background: radial-gradient(circle at 50% -20%, rgba(220, 38, 38, 0.05) 0%, rgba(255, 255, 255, 0) 60%),
-                        radial-gradient(circle at 100% 40%, rgba(0, 0, 0, 0.02) 0%, rgba(255, 255, 255, 0) 50%);
-            overflow: hidden;
+            padding-top: var(--nav-h);
+            padding-bottom: 80px;
         }
 
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: 10%;
-            left: 5%;
-            width: 400px;
-            height: 400px;
-            background: var(--accent-primary);
-            filter: blur(120px);
-            opacity: 0.08;
-            border-radius: 50%;
-            z-index: 0;
-            animation: float 10s ease-in-out infinite;
-        }
-
-        .hero::after {
-            content: '';
-            position: absolute;
-            bottom: 10%;
-            right: 5%;
-            width: 500px;
-            height: 500px;
-            background: #000;
-            filter: blur(150px);
-            opacity: 0.03;
-            border-radius: 50%;
-            z-index: 0;
-            animation: float 12s ease-in-out infinite reverse;
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 10;
-            max-width: 900px;
-            margin: 0 auto;
+        .hero-inner {
             text-align: center;
-            padding: 40px 0;
+            max-width: 820px;
+            margin: 0 auto;
         }
 
-        .hero-badge {
+        .hero-eyebrow {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 8px 20px;
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(0,0,0,0.05);
-            color: var(--text-main);
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.9rem;
+            border: 1px solid var(--border-red);
+            background: rgba(185,28,28,0.08);
+            border-radius: 100px;
+            padding: 7px 18px;
+            font-size: 11px;
             font-weight: 600;
-            border-radius: var(--radius-full);
-            margin-bottom: 32px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            letter-spacing: 0.14em;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            color: rgba(240,201,106,0.9);
+            margin-bottom: 28px;
+            animation: rise 0.7s cubic-bezier(.22,1,.36,1) both;
         }
-        
-        .hero-badge i {
-            color: var(--accent-primary);
+
+        .eyebrow-dot {
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: var(--crimson-mid);
+            animation: blink 2s ease-in-out infinite;
         }
+
+        @keyframes blink { 0%,100%{opacity:1;}50%{opacity:0.2;} }
 
         .hero-title {
-            font-size: clamp(3.5rem, 7vw, 6rem);
-            font-weight: 800;
-            line-height: 1.05;
+            font-family: var(--font-display);
+            font-size: clamp(44px, 6.5vw, 88px);
+            font-weight: 700;
+            line-height: 1.06;
+            color: #fff;
             margin-bottom: 24px;
-            color: var(--text-main);
+            animation: rise 0.7s 0.1s cubic-bezier(.22,1,.36,1) both;
         }
 
-        .hero-title .highlight {
-            background: var(--accent-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: inline-block;
-            position: relative;
+        .hero-title em {
+            font-style: italic;
+            font-weight: 500;
+            color: var(--gold-light);
         }
 
         .hero-desc {
-            font-size: clamp(1.1rem, 2vw, 1.35rem);
+            font-size: 16px;
             color: var(--text-muted);
-            max-width: 650px;
-            margin: 0 auto 48px;
-            line-height: 1.7;
-            font-weight: 400;
+            line-height: 1.85;
+            max-width: 520px;
+            margin: 0 auto 44px;
+            font-weight: 300;
+            animation: rise 0.7s 0.2s cubic-bezier(.22,1,.36,1) both;
         }
 
-        .hero-actions {
+        .hero-btns {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 20px;
+            gap: 14px;
+            flex-wrap: wrap;
+            animation: rise 0.7s 0.3s cubic-bezier(.22,1,.36,1) both;
         }
 
-        /* Abstract Premium Graphic elements instead of a mock card */
-        .abstract-graphic {
-            position: absolute;
-            z-index: 5;
-            border-radius: 30px;
-            background: rgba(255, 255, 255, 0.4);
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
-            padding: 24px;
-            display: flex;
+        .btn-hero-primary {
+            padding: 15px 32px;
+            background: var(--crimson);
+            border-radius: 100px;
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            display: inline-flex;
             align-items: center;
-            gap: 16px;
-            transform: rotate(-5deg);
-        }
-
-        .graphic-1 {
-            bottom: 20%;
-            left: 10%;
-            animation: float 6s ease-in-out infinite;
-        }
-
-        .graphic-2 {
-            top: 30%;
-            right: 10%;
-            transform: rotate(5deg);
-            animation: float 7s ease-in-out infinite reverse;
-        }
-
-        .graphic-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 16px;
-            background: var(--text-main);
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-        }
-        
-        .graphic-2 .graphic-icon {
-            background: var(--accent-gradient);
-        }
-
-        .graphic-text h4 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 2px;
-        }
-
-        .graphic-text p {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            font-weight: 500;
-            font-family: 'Outfit', sans-serif;
-        }
-
-
-        /* ----- PREMIUM STATS STRIP ----- */
-        .stats-section {
-            padding: 80px 0;
+            gap: 10px;
+            transition: background 0.2s, transform 0.18s, box-shadow 0.2s;
+            box-shadow: 0 6px 28px rgba(185,28,28,0.42);
             position: relative;
-            z-index: 10;
-            background: transparent;
+            overflow: hidden;
         }
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 32px;
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            border-radius: var(--radius-lg);
-            padding: 48px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.03);
-            text-align: center;
+        .btn-hero-primary::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.5s;
+        }
+
+        .btn-hero-primary:hover::before { left: 160%; }
+        .btn-hero-primary:hover {
+            background: var(--crimson-mid);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 38px rgba(185,28,28,0.52);
+        }
+
+        .btn-hero-outline {
+            padding: 14px 28px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 100px;
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: border-color 0.2s, color 0.2s, background 0.2s;
+        }
+
+        .btn-hero-outline:hover {
+            border-color: rgba(255,255,255,0.25);
+            color: #fff;
+            background: rgba(255,255,255,0.04);
+        }
+
+        /* Scroll indicator */
+        .scroll-hint {
+            position: absolute;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dim);
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            animation: rise 1s 0.6s both;
+        }
+
+        .scroll-line {
+            width: 1px; height: 40px;
+            background: linear-gradient(to bottom, transparent, var(--border-red));
+            animation: scroll-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes scroll-pulse {
+            0%,100% { opacity: 0.4; transform: scaleY(1); }
+            50% { opacity: 1; transform: scaleY(1.15); }
+        }
+
+        /* ── Stats band ── */
+        .stats-band {
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 28px 0;
+            overflow: hidden;
+        }
+
+        .stats-band::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, var(--bg) 0%, transparent 15%, transparent 85%, var(--bg) 100%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .stats-inner {
+            display: flex;
+            justify-content: center;
+            gap: 0;
         }
 
         .stat-item {
+            flex: 1;
+            max-width: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 24px;
             position: relative;
         }
-        
-        .stat-item:not(:last-child)::after {
+
+        .stat-item + .stat-item::before {
             content: '';
             position: absolute;
-            right: -16px;
-            top: 20%;
-            height: 60%;
+            left: 0; top: 10%; bottom: 10%;
             width: 1px;
-            background: var(--border-light);
+            background: var(--border);
         }
 
-        .stat-value {
-            font-family: 'Outfit', sans-serif;
-            font-size: 3rem;
-            font-weight: 800;
-            color: var(--text-main);
-            line-height: 1;
-            margin-bottom: 12px;
-            letter-spacing: -0.03em;
-        }
-
-        .stat-label {
-            font-size: 1rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        /* ----- FEATURES ----- */
-        .features {
-            padding: 140px 0;
-            background-color: var(--bg-base);
-            position: relative;
-        }
-
-        .section-header {
-            text-align: center;
-            max-width: 650px;
-            margin: 0 auto 80px;
-        }
-
-        .section-badge {
-            display: inline-block;
-            color: var(--accent-primary);
-            font-family: 'Outfit', sans-serif;
+        .stat-num {
+            font-family: var(--font-display);
+            font-size: 32px;
             font-weight: 700;
-            font-size: 0.95rem;
-            text-transform: uppercase;
+            color: var(--gold-light);
+            line-height: 1;
+        }
+
+        .stat-lbl {
+            font-size: 10.5px;
+            font-weight: 500;
             letter-spacing: 0.1em;
-            margin-bottom: 20px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* ══════════════════════════════════════════
+           FEATURES
+        ══════════════════════════════════════════ */
+        .features {
+            position: relative;
+            z-index: 1;
+            padding: 120px 0;
+        }
+
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 18px;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 24px; height: 1px;
+            background: var(--gold);
         }
 
         .section-title {
-            font-size: 3rem;
-            font-weight: 800;
-            line-height: 1.1;
-            margin-bottom: 24px;
+            font-family: var(--font-display);
+            font-size: clamp(30px, 3.5vw, 50px);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.12;
+            margin-bottom: 16px;
+        }
+
+        .section-title em {
+            font-style: italic;
+            font-weight: 500;
+            color: var(--gold-light);
         }
 
         .section-desc {
+            font-size: 15px;
             color: var(--text-muted);
-            font-size: 1.25rem;
-            line-height: 1.6;
+            line-height: 1.8;
+            max-width: 420px;
+            font-weight: 300;
         }
 
-        .features-grid {
+        .features-layout {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 40px;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
         }
 
-        .feature-card {
-            background: var(--bg-surface);
-            padding: 48px 40px;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border-light);
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            overflow: hidden;
-            z-index: 1;
-        }
-        
-        .feature-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(180deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 100%);
-            z-index: -1;
-            opacity: 0;
-            transition: opacity 0.4s ease;
+        /* Feature cards on right */
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
-        .feature-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
-            border-color: rgba(0,0,0,0.08);
-            background: var(--bg-base);
-        }
-        
-        .feature-card:hover::before {
-            opacity: 1;
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 24px 28px;
+            border-radius: 14px;
+            border: 1px solid transparent;
+            transition: background 0.25s, border-color 0.25s;
+            cursor: default;
         }
 
-        .feature-icon {
-            width: 64px;
-            height: 64px;
-            border-radius: var(--radius-sm);
-            background: var(--bg-base);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        .feature-item:hover {
+            background: rgba(255,255,255,0.03);
+            border-color: var(--border);
+        }
+
+        .fi-icon {
+            width: 46px; height: 46px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
-            color: var(--text-main);
-            margin-bottom: 32px;
-            transition: all 0.4s ease;
-        }
-        
-        .feature-card:hover .feature-icon {
-            background: var(--text-main);
-            color: white;
-            transform: scale(1.05);
+            font-size: 17px;
+            flex-shrink: 0;
+            background: rgba(185,28,28,0.12);
+            border: 1px solid var(--border-red);
+            color: #F87171;
+            transition: background 0.25s;
         }
 
-        .feature-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 16px;
-            color: var(--text-main);
+        .feature-item:hover .fi-icon {
+            background: rgba(185,28,28,0.2);
         }
 
-        .feature-desc {
+        .fi-body { display: flex; flex-direction: column; gap: 5px; }
+
+        .fi-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .fi-desc {
+            font-size: 13.5px;
             color: var(--text-muted);
-            font-size: 1.05rem;
             line-height: 1.7;
+            font-weight: 300;
         }
 
-        /* ----- CTA PREMIUM ----- */
-        .cta {
-            padding: 60px 0 140px;
+        /* ══════════════════════════════════════════
+           SERVICES GRID
+        ══════════════════════════════════════════ */
+        .services {
+            position: relative;
+            z-index: 1;
+            padding: 0 0 120px;
+        }
+
+        .services-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .service-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 36px 32px;
+            transition: border-color 0.3s, transform 0.3s, background 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 80% at 50% 0%, rgba(185,28,28,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .service-card:hover {
+            border-color: var(--border-red);
+            transform: translateY(-6px);
+            background: rgba(255,255,255,0.04);
+        }
+
+        .service-card:hover::before { opacity: 1; }
+
+        /* Gold corner line */
+        .service-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .service-card:hover::after { transform: scaleX(1); }
+
+        .sc-icon {
+            width: 52px; height: 52px;
+            border-radius: 13px;
+            background: rgba(185,28,28,0.1);
+            border: 1px solid var(--border-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #F87171;
+            margin-bottom: 24px;
+        }
+
+        .sc-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .sc-desc {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.75;
+            font-weight: 300;
+        }
+
+        .sc-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 20px;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #F87171;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.25s, transform 0.25s;
+        }
+
+        .service-card:hover .sc-link {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ══════════════════════════════════════════
+           CTA SECTION
+        ══════════════════════════════════════════ */
+        .cta-section {
+            position: relative;
+            z-index: 1;
+            padding: 0 0 120px;
         }
 
         .cta-box {
-            background: var(--text-main);
-            border-radius: var(--radius-lg);
-            padding: 100px 60px;
+            border: 1px solid var(--border-red);
+            border-radius: 24px;
+            padding: 80px 60px;
             text-align: center;
-            color: var(--text-light);
             position: relative;
             overflow: hidden;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            background: rgba(185,28,28,0.06);
         }
 
         .cta-box::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: var(--accent-gradient);
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--crimson), var(--gold), var(--crimson), transparent);
         }
 
+        /* Radial glow */
         .cta-box::after {
             content: '';
             position: absolute;
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 70%);
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            top: -80px; left: 50%;
+            transform: translateX(-50%);
+            width: 400px; height: 240px;
+            background: radial-gradient(ellipse, rgba(185,28,28,0.22) 0%, transparent 65%);
             pointer-events: none;
         }
 
         .cta-title {
-            font-size: clamp(2.5rem, 5vw, 4rem);
-            font-weight: 800;
-            margin-bottom: 24px;
+            font-family: var(--font-display);
+            font-size: clamp(30px, 3.5vw, 52px);
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 16px;
             position: relative;
-            z-index: 2;
+            z-index: 1;
+        }
+
+        .cta-title em {
+            font-style: italic;
+            font-weight: 500;
+            color: var(--gold-light);
         }
 
         .cta-desc {
-            font-size: 1.25rem;
-            color: rgba(255, 255, 255, 0.7);
-            max-width: 600px;
-            margin: 0 auto 48px;
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-weight: 300;
             position: relative;
-            z-index: 2;
+            z-index: 1;
         }
 
-        .cta-actions {
+        .cta-btns {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
             position: relative;
-            z-index: 2;
-        }
-        
-        .btn-white {
-            background: white;
-            color: var(--text-main);
-            box-shadow: 0 10px 25px rgba(255,255,255,0.1);
-        }
-        
-        .btn-white:hover {
-            background: var(--bg-surface);
-            transform: translateY(-2px);
-            box-shadow: 0 15px 30px rgba(255,255,255,0.2);
+            z-index: 1;
         }
 
-        /* ----- FOOTER ----- */
+        /* ══════════════════════════════════════════
+           FOOTER
+        ══════════════════════════════════════════ */
         .footer {
-            padding: 100px 0 40px;
-            background: var(--bg-surface);
-            border-top: 1px solid var(--border-light);
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid var(--border);
+            padding: 72px 0 36px;
         }
 
         .footer-grid {
             display: grid;
             grid-template-columns: 2fr 1fr 1fr 1fr;
-            gap: 80px;
-            margin-bottom: 80px;
+            gap: 56px;
+            margin-bottom: 56px;
         }
 
-        .footer-brand {
-            max-width: 320px;
-        }
-
-        .footer-logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 800;
-            font-size: 1.4rem;
-            font-family: 'Outfit', sans-serif;
-            color: var(--text-main);
-            margin-bottom: 24px;
-        }
-
-        .footer-logo .logo-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 32px;
-            height: 32px;
-            background: var(--text-main);
-            color: white;
-            border-radius: 8px;
-            font-size: 1rem;
-        }
-
-        .footer-desc {
+        .footer-brand-desc {
+            font-size: 13.5px;
             color: var(--text-muted);
-            font-size: 1.05rem;
-            margin-bottom: 32px;
-            line-height: 1.7;
+            line-height: 1.8;
+            margin-top: 18px;
+            font-weight: 300;
+            max-width: 280px;
         }
 
-        .footer-social {
-            display: flex;
-            gap: 16px;
+        .footer-col-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 22px;
         }
 
-        .footer-social a {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: white;
-            color: var(--text-main);
-            font-size: 1.2rem;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            transition: all 0.3s ease;
-        }
-
-        .footer-social a:hover {
-            background: var(--text-main);
-            color: white;
-            transform: translateY(-3px);
-        }
-
-        .footer-title {
-            font-family: 'Outfit', sans-serif;
-            font-weight: 700;
-            font-size: 1.1rem;
-            margin-bottom: 32px;
-            color: var(--text-main);
-        }
-
-        .footer-links {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
+        .footer-links { display: flex; flex-direction: column; gap: 13px; }
 
         .footer-links a {
+            font-size: 13.5px;
             color: var(--text-muted);
-            font-size: 1.05rem;
-            font-weight: 500;
+            font-weight: 400;
             transition: color 0.2s;
         }
 
-        .footer-links a:hover {
-            color: var(--text-main);
-        }
+        .footer-links a:hover { color: #fff; }
 
         .footer-bottom {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            padding-top: 40px;
-            border-top: 1px solid var(--border-light);
-            color: var(--text-muted);
-            font-size: 0.95rem;
+            justify-content: space-between;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+            gap: 16px;
+            flex-wrap: wrap;
         }
 
-        .footer-legal {
+        .footer-copy {
+            font-size: 12.5px;
+            color: var(--text-dim);
+        }
+
+        .footer-badge {
             display: flex;
-            gap: 32px;
+            align-items: center;
+            gap: 7px;
+            font-size: 11.5px;
+            color: var(--text-dim);
         }
 
-        /* ----- RESPONSIVE ----- */
-        @media (max-width: 1200px) {
-            .abstract-graphic { display: none; }
+        .footer-badge-dot {
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: #22C55E;
+            animation: blink 3s ease-in-out infinite;
         }
 
+        /* ══════════════════════════════════════════
+           ANIMATIONS
+        ══════════════════════════════════════════ */
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.65s cubic-bezier(.22,1,.36,1), transform 0.65s cubic-bezier(.22,1,.36,1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* ══════════════════════════════════════════
+           RESPONSIVE
+        ══════════════════════════════════════════ */
         @media (max-width: 1024px) {
-            .hero-title { font-size: 4rem; }
-            .features-grid { grid-template-columns: repeat(2, 1fr); }
-            .footer-grid { grid-template-columns: 1fr 1fr; gap: 60px; }
-            .stats-grid { grid-template-columns: repeat(2, 1fr); padding: 32px; }
-            .stat-item:nth-child(2)::after { display: none; }
-            .stat-item:nth-child(1)::after, .stat-item:nth-child(3)::after { right: -16px; }
+            .features-layout {
+                grid-template-columns: 1fr;
+                gap: 48px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 40px;
+            }
         }
 
         @media (max-width: 768px) {
-            .nav-links, .nav-actions { display: none; }
-            .hero { min-height: auto; padding: 160px 0 80px; }
-            .hero-title { font-size: 3rem; }
-            .features-grid { grid-template-columns: 1fr; }
-            .footer-grid { grid-template-columns: 1fr; gap: 40px; }
-            .stats-grid { grid-template-columns: 1fr; gap: 40px; }
-            .stat-item::after { display: none !important; }
-            .cta-box { padding: 60px 30px; }
-            .cta-title { font-size: 2.5rem; }
-            .hero-actions { flex-direction: column; width: 100%; }
-            .hero-actions .btn { width: 100%; }
+            .nav-links,
+            .nav-actions { display: none; }
+
+            .hamburger { display: flex; }
+
+            .hero-title { font-size: clamp(40px, 10vw, 64px); }
+
+            .stats-inner {
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+
+            .stat-item { flex: calc(50% - 8px); max-width: none; }
+            .stat-item:nth-child(2)::before,
+            .stat-item:nth-child(4)::before { display: none; }
+
+            .services-grid { grid-template-columns: 1fr; }
+
+            .cta-box { padding: 52px 32px; }
+
+            .footer-grid { grid-template-columns: 1fr; gap: 36px; }
+
+            .footer-bottom { flex-direction: column; text-align: center; }
         }
 
-        @media (max-width: 640px) {
-            .footer-bottom { flex-direction: column; gap: 24px; text-align: center; }
-            .footer-legal { flex-direction: column; gap: 16px; }
+        @media (max-width: 480px) {
+            .container { padding: 0 20px; }
+            .hero-btns { flex-direction: column; align-items: stretch; }
+            .btn-hero-primary, .btn-hero-outline { justify-content: center; }
+            .cta-btns { flex-direction: column; align-items: stretch; }
+            .cta-btns .btn-hero-primary,
+            .cta-btns .btn-hero-outline { justify-content: center; }
+            .features { padding: 80px 0; }
+            .services { padding-bottom: 80px; }
+            .cta-section { padding-bottom: 80px; }
+            .footer { padding-top: 52px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- NAVBAR -->
+    <!-- AMBIENT -->
+    <div class="ambient">
+        <div class="ambient-blob blob-1"></div>
+        <div class="ambient-blob blob-2"></div>
+        <div class="ambient-blob blob-3"></div>
+    </div>
+    <div class="dot-grid"></div>
+
+    <!-- ════════ NAVBAR ════════ -->
     <nav class="navbar" id="navbar">
-        <div class="container nav-container">
-            <a href="/" class="nav-logo">
-                <div class="logo-icon"><i class="fas fa-gem"></i></div>
-                Tiga Berlian
+        <div class="container nav-inner">
+            <a href="/" class="logo">
+                <div class="logo-gem"><i class="fas fa-gem"></i></div>
+                <div class="logo-text">
+                    <div class="logo-name">TIGA <span>BERLIAN</span></div>
+                    <div class="logo-sub">Koperasi Digital</div>
+                </div>
             </a>
 
             <ul class="nav-links">
                 <li><a href="#beranda">Beranda</a></li>
                 <li><a href="#layanan">Layanan</a></li>
-                <li><a href="#keunggulan">Keunggulan</a></li>
+                <li><a href="#tentang">Tentang</a></li>
             </ul>
 
             <div class="nav-actions">
                 @if(Route::has('login'))
                     @auth
-                        <a href="{{ url('/dashboard') }}" class="btn btn-primary">Dashboard Anggota</a>
+                        <a href="{{ url('/dashboard') }}" class="btn-cta">
+                            <i class="fas fa-layout"></i> Dashboard
+                        </a>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-outline">Masuk</a>
-                        <a href="{{ route('register') }}" class="btn btn-primary">Buka Akun</a>
+                        <a href="{{ route('login') }}" class="btn-ghost">
+                            <i class="fas fa-right-to-bracket"></i> Masuk
+                        </a>
+                        <a href="{{ route('register') }}" class="btn-cta">
+                            Daftar <i class="fas fa-arrow-right"></i>
+                        </a>
                     @endauth
                 @endif
             </div>
+
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
         </div>
     </nav>
 
-    <!-- PREMIUM HERO NO CARD -->
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#beranda" class="mobile-link">Beranda</a>
+        <a href="#layanan" class="mobile-link">Layanan</a>
+        <a href="#tentang" class="mobile-link">Tentang</a>
+        <div class="mobile-actions">
+            @if(Route::has('login'))
+                @auth
+                    <a href="{{ url('/dashboard') }}" class="btn-cta">Dashboard <i class="fas fa-arrow-right"></i></a>
+                @else
+                    <a href="{{ route('login') }}" class="btn-ghost">Masuk</a>
+                    <a href="{{ route('register') }}" class="btn-cta">Daftar Sekarang <i class="fas fa-arrow-right"></i></a>
+                @endauth
+            @endif
+        </div>
+    </div>
+
+    <!-- ════════ HERO ════════ -->
     <section class="hero" id="beranda">
-        <!-- Abstract premium graphics -->
-        <div class="abstract-graphic graphic-1 animate-up delay-2">
-            <div class="graphic-icon"><i class="fas fa-shield-alt"></i></div>
-            <div class="graphic-text">
-                <h4>Aman & Diawasi</h4>
-                <p>Otoritas Resmi</p>
-            </div>
-        </div>
-        
-        <div class="abstract-graphic graphic-2 animate-up delay-3">
-            <div class="graphic-icon"><i class="fas fa-bolt"></i></div>
-            <div class="graphic-text">
-                <h4>Pencairan Cepat</h4>
-                <p>Dalam 24 Jam</p>
-            </div>
-        </div>
-
         <div class="container">
-            <div class="hero-content">
-                <div class="hero-badge animate-up">
-                    <i class="fas fa-star"></i> Koperasi Digital Generasi Baru
+            <div class="hero-inner">
+                <div class="hero-eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    Koperasi Terpercaya &amp; Berlisensi
                 </div>
-                
-                <h1 class="hero-title animate-up delay-1">
-                    Kelola finansial Anda dengan <span class="highlight">cerdas dan elegan.</span>
+                <h1 class="hero-title">
+                    Finansial <em>Cerdas</em><br>
+                    Dimulai dari Sini
                 </h1>
-                
-                <p class="hero-desc animate-up delay-2">
-                    Langkah finansial terbaik dimulai di sini. Nikmati kemudahan simpan pinjam berbasis digital dengan transparansi penuh, imbal hasil maksimal, dan bunga paling rendah.
+                <p class="hero-desc">
+                    Platform koperasi digital modern yang menghadirkan kemudahan simpan pinjam, transparansi penuh, dan manajemen anggota yang efisien.
                 </p>
-                
-                <div class="hero-actions animate-up delay-3">
+                <div class="hero-btns">
                     @auth
-                        <a href="{{ url('/dashboard') }}" class="btn btn-accent">
-                            Pergi ke Dashboard Anggota <i class="fas fa-arrow-right"></i>
+                        <a href="{{ url('/dashboard') }}" class="btn-hero-primary">
+                            Masuk Dashboard <i class="fas fa-arrow-right"></i>
                         </a>
                     @else
-                        <a href="{{ route('register') }}" class="btn btn-primary">
-                            Mulai Sekarang <i class="fas fa-arrow-right"></i>
+                        <a href="{{ route('register') }}" class="btn-hero-primary">
+                            Mulai Gratis <i class="fas fa-arrow-right"></i>
                         </a>
-                        <a href="#layanan" class="btn btn-outline">
-                            Pelajari Layanan
+                        <a href="#layanan" class="btn-hero-outline">
+                            <i class="fas fa-play"></i> Pelajari Lebih
+                        </a>
+                    @endauth
+                </div>
+            </div>
+        </div>
+        <div class="scroll-hint">
+            <div class="scroll-line"></div>
+            Scroll
+        </div>
+    </section>
+
+    <!-- ════════ STATS BAND ════════ -->
+    <div class="stats-band">
+        <div class="container">
+            <div class="stats-inner">
+                <div class="stat-item">
+                    <div class="stat-num">3.200+</div>
+                    <div class="stat-lbl">Anggota Aktif</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">99.9%</div>
+                    <div class="stat-lbl">Uptime Sistem</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">12 Thn</div>
+                    <div class="stat-lbl">Beroperasi</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">Rp 48M+</div>
+                    <div class="stat-lbl">Dana Dikelola</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ FEATURES ════════ -->
+    <section class="features" id="tentang">
+        <div class="container">
+            <div class="features-layout">
+                <div class="reveal">
+                    <div class="section-label">Keunggulan Kami</div>
+                    <h2 class="section-title">
+                        Mengapa Memilih<br>
+                        Tiga <em>Berlian</em>?
+                    </h2>
+                    <p class="section-desc">
+                        Kami menghadirkan pengalaman koperasi yang modern dengan teknologi terkini, memastikan setiap transaksi berjalan aman, cepat, dan transparan.
+                    </p>
+                </div>
+
+                <div class="feature-list">
+                    <div class="feature-item reveal reveal-delay-1">
+                        <div class="fi-icon"><i class="fas fa-shield-halved"></i></div>
+                        <div class="fi-body">
+                            <div class="fi-title">Keamanan Berlapis</div>
+                            <div class="fi-desc">Enkripsi end-to-end dan autentikasi ganda untuk melindungi setiap data dan aset Anda.</div>
+                        </div>
+                    </div>
+                    <div class="feature-item reveal reveal-delay-2">
+                        <div class="fi-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="fi-body">
+                            <div class="fi-title">Laporan Real-Time</div>
+                            <div class="fi-desc">Pantau saldo, mutasi, dan pertumbuhan aset kapan saja melalui dashboard interaktif.</div>
+                        </div>
+                    </div>
+                    <div class="feature-item reveal reveal-delay-3">
+                        <div class="fi-icon"><i class="fas fa-bolt"></i></div>
+                        <div class="fi-body">
+                            <div class="fi-title">Proses Kilat</div>
+                            <div class="fi-desc">Pengajuan pinjaman dan pencairan simpanan diproses dalam hitungan menit, bukan hari.</div>
+                        </div>
+                    </div>
+                    <div class="feature-item reveal reveal-delay-4">
+                        <div class="fi-icon"><i class="fas fa-users"></i></div>
+                        <div class="fi-body">
+                            <div class="fi-title">Manajemen Anggota</div>
+                            <div class="fi-desc">Kelola ribuan anggota dengan sistem yang terorganisir, efisien, dan mudah digunakan.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════ SERVICES ════════ -->
+    <section class="services" id="layanan">
+        <div class="container">
+            <div class="services-header reveal">
+                <div class="section-label" style="justify-content:center;">Layanan Kami</div>
+                <h2 class="section-title">Solusi <em>Finansial</em> Lengkap</h2>
+                <p class="section-desc" style="margin:12px auto 0;text-align:center;">Dirancang untuk memenuhi setiap kebutuhan keuangan anggota koperasi.</p>
+            </div>
+
+            <div class="services-grid">
+                <div class="service-card reveal">
+                    <div class="sc-icon"><i class="fas fa-piggy-bank"></i></div>
+                    <div class="sc-title">Simpanan Anggota</div>
+                    <p class="sc-desc">Tabungan dengan imbal hasil kompetitif, fleksibel, dan dapat ditarik kapan saja tanpa biaya penalti.</p>
+                    <div class="sc-link">Lihat Detail <i class="fas fa-arrow-right"></i></div>
+                </div>
+                <div class="service-card reveal reveal-delay-1">
+                    <div class="sc-icon"><i class="fas fa-hand-holding-dollar"></i></div>
+                    <div class="sc-title">Pinjaman Fleksibel</div>
+                    <p class="sc-desc">Bunga rendah, proses cepat, dan cicilan yang dapat disesuaikan dengan kemampuan finansial Anda.</p>
+                    <div class="sc-link">Lihat Detail <i class="fas fa-arrow-right"></i></div>
+                </div>
+                <div class="service-card reveal reveal-delay-2">
+                    <div class="sc-icon"><i class="fas fa-receipt"></i></div>
+                    <div class="sc-title">Laporan Keuangan</div>
+                    <p class="sc-desc">Akses riwayat transaksi lengkap, laporan bulanan, dan analitik pertumbuhan aset secara real-time.</p>
+                    <div class="sc-link">Lihat Detail <i class="fas fa-arrow-right"></i></div>
+                </div>
+                <div class="service-card reveal reveal-delay-3">
+                    <div class="sc-icon"><i class="fas fa-headset"></i></div>
+                    <div class="sc-title">Dukungan Prioritas</div>
+                    <p class="sc-desc">Tim dukungan kami siap membantu Anda 7 hari seminggu melalui chat, telepon, maupun email.</p>
+                    <div class="sc-link">Hubungi Kami <i class="fas fa-arrow-right"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════ CTA ════════ -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-box reveal">
+                <h2 class="cta-title">
+                    Siap Bergabung<br>Bersama <em>Kami</em>?
+                </h2>
+                <p class="cta-desc">Daftarkan diri Anda sekarang dan nikmati kemudahan pengelolaan keuangan bersama ribuan anggota lainnya.</p>
+                <div class="cta-btns">
+                    @auth
+                        <a href="{{ url('/dashboard') }}" class="btn-hero-primary">
+                            Masuk Dashboard <i class="fas fa-arrow-right"></i>
+                        </a>
+                    @else
+                        <a href="{{ route('register') }}" class="btn-hero-primary">
+                            Daftar Gratis Sekarang <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="{{ route('login') }}" class="btn-hero-outline">
+                            Sudah punya akun? Masuk
                         </a>
                     @endauth
                 </div>
@@ -879,163 +1238,98 @@
         </div>
     </section>
 
-    <!-- STATS -->
-    <section class="stats-section">
-        <div class="container">
-            <div class="stats-grid animate-up">
-                <div class="stat-item">
-                    <div class="stat-value">Rp12M+</div>
-                    <div class="stat-label">Total Dana Kelolaan</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">5.000+</div>
-                    <div class="stat-label">Anggota Terdaftar</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">0.5%</div>
-                    <div class="stat-label">Bunga Pinjaman Paling Rendah</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">20th</div>
-                    <div class="stat-label">Pengalaman Finansial</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- LAYANAN/FEATURES -->
-    <section class="features" id="layanan">
-        <div class="container">
-            <div class="section-header">
-                <div class="section-badge">Layanan Eksekutif</div>
-                <h2 class="section-title">Dirancang untuk kebutuhan<br>masa depan Anda.</h2>
-                <p class="section-desc">Kami memadukan teknologi terbaru dengan prinsip koperasi yang terpercaya untuk memberikan pengalaman finansial terbaik.</p>
-            </div>
-
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fas fa-wallet"></i></div>
-                    <h3 class="feature-title">Simpanan Dinamis</h3>
-                    <p class="feature-desc">Mulai bangun fondasi keuangan Anda melalui simpanan pokok, wajib, dan sukarela yang dirancang memberi imbal hasil stabil dan jelas.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fas fa-hand-holding-usd"></i></div>
-                    <h3 class="feature-title">Pinjaman Cepat</h3>
-                    <p class="feature-desc">Saat Anda membutuhkan dana, kami hadir dengan pengajuan fleksibel, persetujuan instan, dan proses administrasi yang 100% transparan.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fas fa-chart-pie"></i></div>
-                    <h3 class="feature-title">Dashboard Analitik</h3>
-                    <p class="feature-desc">Pantau pertumbuhan aset, status kredit, histori angsuran, serta jadwal jatuh tempo langsung di genggaman Anda kapan pun dibutuhkan.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="fas fa-lock"></i></div>
-                    <h3 class="feature-title">Keamanan Premium</h3>
-                    <p class="feature-desc">Platform kami diperkuat dengan infrastruktur keamanan level institusi finansial untuk menjamin setiap sen dana Anda terkendali penuh.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="cta" id="keunggulan">
-        <div class="container">
-            <div class="cta-box">
-                <h2 class="cta-title">Siap memulai perjalanan finansial Anda?</h2>
-                <p class="cta-desc">Bergabung sekarang dengan ribuan anggota yang telah membuktikan kemudahan bertransaksi bersama Tiga Berlian.</p>
-                <div class="cta-actions">
-                    @auth
-                        <a href="{{ url('/dashboard') }}" class="btn btn-white">Pergi ke Dashboard</a>
-                    @else
-                        <a href="{{ route('register') }}" class="btn btn-white">Buka Akun Anggota Gratis</a>
-                    @endauth
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FOOTER -->
+    <!-- ════════ FOOTER ════════ -->
     <footer class="footer">
         <div class="container">
             <div class="footer-grid">
-                <div class="footer-brand">
-                    <a href="/" class="footer-logo">
-                        <div class="logo-icon"><i class="fas fa-gem"></i></div>
-                        Tiga Berlian
+                <div>
+                    <a href="/" class="logo">
+                        <div class="logo-gem"><i class="fas fa-gem"></i></div>
+                        <div class="logo-text">
+                            <div class="logo-name">TIGA <span>BERLIAN</span></div>
+                        </div>
                     </a>
-                    <p class="footer-desc">Solusi finansial eksklusif dan cerdas untuk kemerdekaan finansial masa depan Anda.</p>
-                    <div class="footer-social">
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                    </div>
+                    <p class="footer-brand-desc">
+                        Koperasi digital terpercaya yang menghadirkan solusi finansial modern untuk masa depan yang lebih baik.
+                    </p>
                 </div>
                 <div>
-                    <h4 class="footer-title">Koperasi</h4>
-                    <div class="footer-links">
-                        <a href="#">Simpanan Eksekutif</a>
-                        <a href="#">Pinjaman Personal</a>
-                        <a href="#">Kalkulator Bunga</a>
-                        <a href="#">Laporan Tahunan</a>
-                    </div>
+                    <div class="footer-col-title">Perusahaan</div>
+                    <ul class="footer-links">
+                        <li><a href="#">Tentang Kami</a></li>
+                        <li><a href="#">Layanan</a></li>
+                        <li><a href="#">Berita</a></li>
+                        <li><a href="#">Karir</a></li>
+                    </ul>
                 </div>
                 <div>
-                    <h4 class="footer-title">Perusahaan</h4>
-                    <div class="footer-links">
-                        <a href="#">Tentang Kami</a>
-                        <a href="#">Inovasi</a>
-                        <a href="#">Karir</a>
-                        <a href="#">Pusat Berita</a>
-                    </div>
+                    <div class="footer-col-title">Produk</div>
+                    <ul class="footer-links">
+                        <li><a href="#">Simpanan</a></li>
+                        <li><a href="#">Pinjaman</a></li>
+                        <li><a href="#">Laporan</a></li>
+                        <li><a href="#">Portal Anggota</a></li>
+                    </ul>
                 </div>
                 <div>
-                    <h4 class="footer-title">Privasi & Legal</h4>
-                    <div class="footer-links">
-                        <a href="#">Pusat Bantuan</a>
-                        <a href="#">FAQ Terkait OJK</a>
-                        <a href="#">Syarat & Ketentuan</a>
-                        <a href="#">Kebijakan Privasi Data</a>
-                    </div>
+                    <div class="footer-col-title">Legal</div>
+                    <ul class="footer-links">
+                        <li><a href="#">Syarat &amp; Ketentuan</a></li>
+                        <li><a href="#">Kebijakan Privasi</a></li>
+                        <li><a href="#">Keamanan Data</a></li>
+                        <li><a href="#">Bantuan</a></li>
+                    </ul>
                 </div>
             </div>
+
             <div class="footer-bottom">
-                <div>&copy; {{ date('Y') }} Koperasi Tiga Berlian. Hak cipta dilindungi oleh undang-undang.</div>
-                <div class="footer-legal">
-                    <a href="#">Kebijakan Proteksi Data</a>
-                    <a href="#">Ketentuan Layanan Digital</a>
+                <div class="footer-copy">
+                    &copy; {{ date('Y') }} Koperasi Tiga Berlian. Hak cipta dilindungi.
+                </div>
+                <div class="footer-badge">
+                    <span class="footer-badge-dot"></span>
+                    Semua sistem operasional
                 </div>
             </div>
         </div>
     </footer>
 
     <script>
-        // Navbar scroll effect
+        // ── Navbar scroll ──
+        const navbar = document.getElementById('navbar');
         window.addEventListener('scroll', () => {
-            const nav = document.getElementById('navbar');
-            if (window.scrollY > 20) {
-                nav.classList.add('scrolled');
-            } else {
-                nav.classList.remove('scrolled');
-            }
+            navbar.classList.toggle('scrolled', window.scrollY > 20);
         });
 
-        // Simple Intersection Observer for scroll animations
-        document.addEventListener("DOMContentLoaded", function() {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.animationPlayState = 'running';
-                        entry.target.style.opacity = 1; // if using transition instead of fill-mode
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.1 });
+        // ── Hamburger / Mobile Menu ──
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
 
-            document.querySelectorAll('.animate-up, .feature-card').forEach(el => {
-                // Adjust animation state if desired to run on scroll
-                // observer.observe(el);
+        hamburger.addEventListener('click', () => {
+            const open = mobileMenu.classList.toggle('open');
+            hamburger.classList.toggle('open', open);
+            document.body.style.overflow = open ? 'hidden' : '';
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('open');
+                hamburger.classList.remove('open');
+                document.body.style.overflow = '';
             });
         });
+
+        // ── Scroll Reveal ──
+        const revealObs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    revealObs.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
     </script>
 </body>
 </html>

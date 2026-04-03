@@ -292,8 +292,21 @@ class AnggotaController extends Controller
                 Storage::disk('public')->delete($anggota->foto);
             }
             
-            // Delete user (will cascade to anggota)
-            $anggota->user->delete();
+            // Delete related models manually to avoid foreign key issues
+            $anggota->simpanans()->delete();
+            $anggota->pinjamans()->delete();
+            $anggota->transaksis()->delete();
+            
+            // Store user before deleting anggota
+            $user = $anggota->user;
+            
+            // Explicitly delete anggota first
+            $anggota->delete();
+
+            // Then delete user
+            if ($user) {
+                $user->delete();
+            }
             
             DB::commit();
             

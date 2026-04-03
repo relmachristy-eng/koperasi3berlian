@@ -4,567 +4,683 @@
 
 @section('content')
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700;800&display=swap');
-
-    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 
     :root {
-        --gold:       #C9A84C;
-        --gold-light: #E8C97A;
-        --gold-dim:   rgba(201,168,76,0.15);
-        --gold-b:     rgba(201,168,76,0.22);
-        --deep:       #0D0D1A;
-        --surface:    #13131F;
-        --panel:      #1A1A2E;
-        --card:       #1E1E32;
-        --text:       #F0EBE0;
-        --muted:      rgba(240,235,224,0.52);
-        --faint:      rgba(255,255,255,0.06);
-        --font-body:  'DM Sans', sans-serif;
-        --font-disp:  'Playfair Display', serif;
+        --primary: #C9A84C; /* Gold */
+        --primary-light: #E8C97A;
+        --bg-color: #030305;
+        --glass-bg: rgba(255, 255, 255, 0.03);
+        --glass-border: rgba(255, 255, 255, 0.05);
+        --text-main: #FFFFFF;
+        --text-muted: #A0A0A0;
+        --font-main: 'Plus Jakarta Sans', sans-serif;
     }
 
-    html { scroll-behavior: smooth; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-        font-family: var(--font-body);
-        background: var(--deep);
-        color: var(--text);
+        font-family: var(--font-main);
+        background-color: var(--bg-color);
+        color: var(--text-main);
         min-height: 100vh;
+        overflow-x: hidden;
     }
 
-    /* ── PAGE LAYOUT ── */
-    .register-page {
-        min-height: 100vh;
+    /* Background Animation */
+    .bg-animation {
+        position: fixed;
+        width: 100vw;
+        height: 100vh;
+        top: 0; left: 0;
+        z-index: -1;
+        overflow: hidden;
+        background: #000;
+    }
+
+    .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.5;
+        animation: float 25s infinite alternate ease-in-out;
+    }
+
+    .orb-1 {
+        width: 50vw; height: 50vw;
+        max-width: 600px; max-height: 600px;
+        background: radial-gradient(circle, #C9A84C, transparent 60%);
+        top: -10%; left: -10%;
+    }
+
+    .orb-2 {
+        width: 60vw; height: 60vw;
+        max-width: 700px; max-height: 700px;
+        background: radial-gradient(circle, #1a237e, transparent 60%);
+        bottom: -20%; right: -10%;
+        animation-delay: -5s;
+        animation-duration: 30s;
+    }
+
+    .orb-3 {
+        width: 40vw; height: 40vw;
+        max-width: 450px; max-height: 450px;
+        background: radial-gradient(circle, #4a148c, transparent 60%);
+        top: 30%; left: 30%;
+        animation-duration: 20s;
+    }
+
+    @keyframes float {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(50px, 30px) scale(1.1); }
+        100% { transform: translate(-30px, 50px) scale(0.9); }
+    }
+
+    /* Layout */
+    .register-container {
         display: flex;
-        font-family: var(--font-body);
-    }
-
-    /* ── LEFT PANEL ── */
-    .side-panel {
-        flex: 1;
+        min-height: 100vh;
+        width: 100%;
         position: relative;
-        display: flex;
+        z-index: 1;
+    }
+
+    /* Left Side: Branding */
+    .branding-side {
+        flex: 1;
+        display: none;
         flex-direction: column;
         justify-content: center;
-        padding: 60px 48px;
-        overflow: hidden;
-        background: var(--panel);
+        padding: 4rem;
+        position: relative;
     }
 
-    .side-panel::before {
-        content:'';
-        position:absolute; inset:0;
-        background:
-            radial-gradient(ellipse 70% 60% at 20% 30%, rgba(201,168,76,0.1) 0%, transparent 65%),
-            radial-gradient(ellipse 50% 70% at 85% 75%, rgba(100,80,200,0.08) 0%, transparent 65%);
-        z-index:0;
+    @media (min-width: 992px) {
+        .branding-side { display: flex; }
     }
 
-    .side-panel::after {
-        content:'';
-        position:absolute; inset:0;
-        background-image:
-            linear-gradient(45deg, var(--gold-b) 1px, transparent 1px),
-            linear-gradient(-45deg, var(--gold-b) 1px, transparent 1px);
-        background-size: 48px 48px;
-        opacity:0.35; z-index:0;
+    .brand-content {
+        max-width: 560px;
+        margin: 0 auto;
+        z-index: 1;
     }
 
-    .side-content { position:relative; z-index:1; }
-
-    .side-badge {
-        display:inline-flex; align-items:center; gap:8px;
-        background: var(--gold-dim);
-        border:1px solid var(--gold-b);
-        border-radius:100px;
-        padding:7px 16px;
-        font-size:11px; font-weight:600; color:var(--gold-light);
-        letter-spacing:0.09em; text-transform:uppercase;
-        margin-bottom:24px;
+    .brand-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 2rem;
     }
 
-    .side-badge span {
-        width:6px; height:6px; background:var(--gold);
-        border-radius:50%;
-        animation:blink 2s ease-in-out infinite;
+    .brand-logo-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #000;
+        font-size: 24px;
+        box-shadow: 0 0 20px rgba(201, 168, 76, 0.4);
     }
 
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
-
-    .side-heading {
-        font-family: var(--font-disp);
-        font-size: clamp(30px,3.2vw,48px);
-        color:var(--text); line-height:1.15;
-        margin-bottom:20px;
+    .brand-logo-text {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 1px;
     }
 
-    .side-heading em { font-style:normal; color:var(--gold-light); }
-
-    .side-desc {
-        color:var(--muted); font-size:15px; line-height:1.75;
-        max-width:360px; margin-bottom:40px;
+    .brand-logo-text span {
+        color: var(--primary);
     }
 
-    /* Step list */
-    .steps { display:flex; flex-direction:column; gap:16px; }
-
-    .step {
-        display:flex; align-items:flex-start; gap:16px;
+    .brand-title {
+        font-size: 3.5rem;
+        line-height: 1.15;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(to right, #ffffff, #a0a0a0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
     }
 
-    .step-num {
-        width:32px; height:32px; flex-shrink:0;
-        background: var(--gold-dim);
-        border:1px solid var(--gold-b);
-        border-radius:50%;
-        display:flex; align-items:center; justify-content:center;
-        font-family:var(--font-disp); font-size:14px; color:var(--gold-light);
+    .brand-subtitle {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: var(--text-muted);
+        margin-bottom: 3rem;
     }
 
-    .step-text h4 { font-size:14px; font-weight:600; color:var(--text); margin-bottom:3px; }
-    .step-text p  { font-size:13px; color:var(--muted); line-height:1.5; }
-
-    /* Rotating diamond */
-    .diamond-bg {
-        position:absolute; top:50%; right:-100px;
-        transform:translateY(-50%) rotate(45deg);
-        width:320px; height:320px;
-        border:2px solid var(--gold-b);
-        opacity:0.4; z-index:0;
-        animation:spin-slow 28s linear infinite;
+    /* Features List */
+    .feature-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.8rem;
     }
 
-    .diamond-bg::before {
-        content:''; position:absolute; inset:28px;
-        border:1px solid rgba(201,168,76,0.12);
+    .feature-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1.2rem;
     }
 
-    @keyframes spin-slow {
-        from { transform:translateY(-50%) rotate(45deg); }
-        to   { transform:translateY(-50%) rotate(405deg); }
+    .feature-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(201, 168, 76, 0.1);
+        border: 1px solid rgba(201, 168, 76, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 20px;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
     }
 
-    /* ── RIGHT FORM PANEL ── */
-    .form-panel {
-        width: 520px;
-        flex-shrink:0;
-        background: var(--surface);
-        border-left:1px solid var(--gold-b);
-        display:flex;
-        align-items:flex-start;
-        justify-content:center;
-        padding: 48px 48px;
-        overflow-y: auto;
-        position:relative;
+    .feature-item:hover .feature-icon {
+        background: rgba(201, 168, 76, 0.2);
+        transform: translateY(-2px);
     }
 
-    .form-panel::before {
-        content:'';
-        position:absolute; top:0; left:0; right:0; height:2px;
-        background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    .feature-text h4 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #f0f0f0;
     }
 
-    .form-inner {
-        width:100%; max-width:400px;
-        padding: 20px 0 40px;
-        animation: rise 0.55s cubic-bezier(.22,1,.36,1) both;
+    .feature-text p {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        line-height: 1.5;
     }
 
-    @keyframes rise {
-        from { opacity:0; transform:translateY(20px); }
-        to   { opacity:1; transform:translateY(0); }
+    /* Right Side: Form */
+    .form-side {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1.5rem;
     }
 
-    /* Logo */
-    .logo-area {
-        display:flex; align-items:center; gap:14px;
-        margin-bottom:36px;
+    @media (min-width: 992px) {
+        .form-side {
+            max-width: 650px;
+            padding: 3rem;
+        }
     }
 
-    .logo-icon {
-        width:46px; height:46px;
-        background:linear-gradient(135deg, var(--gold), var(--gold-light));
-        border-radius:13px;
-        display:flex; align-items:center; justify-content:center;
-        font-size:20px; color:var(--deep);
-        box-shadow:0 4px 18px rgba(201,168,76,0.3);
-        flex-shrink:0;
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 2.5rem;
+        width: 100%;
+        max-width: 580px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        opacity: 0;
+        transform: translateY(30px);
     }
 
-    .logo-name {
-        font-family:var(--font-disp); font-size:17px; color:var(--text); line-height:1.1;
+    @keyframes slideUp {
+        to { opacity: 1; transform: translateY(0); }
     }
 
-    .logo-name span { color:var(--gold-light); }
-    .logo-sub { font-size:11px; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase; margin-top:3px; }
-
-    /* Headings */
-    .form-heading { font-family:var(--font-disp); font-size:26px; color:var(--text); margin-bottom:5px; }
-    .form-sub     { font-size:14px; color:var(--muted); margin-bottom:32px; }
-
-    /* Alert */
-    .alert {
-        display:flex; align-items:flex-start; gap:10px;
-        padding:13px 16px; border-radius:12px;
-        font-size:13.5px; margin-bottom:24px;
+    .form-header {
+        margin-bottom: 2rem;
+        text-align: left;
     }
 
-    .alert-danger {
-        background:rgba(255,69,58,0.1);
-        border:1px solid rgba(255,69,58,0.2);
-        color:#FF6B6B;
+    .form-header h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
     }
 
-    .alert i { font-size:15px; margin-top:1px; }
-
-    /* Section divider inside form */
-    .form-section {
-        font-size:11px; font-weight:700;
-        color:var(--muted); letter-spacing:0.12em;
-        text-transform:uppercase;
-        display:flex; align-items:center; gap:12px;
-        margin: 24px 0 18px;
+    .form-header p {
+        color: var(--text-muted);
+        font-size: 1rem;
     }
 
-    .form-section::after {
-        content:''; flex:1; height:1px;
-        background:rgba(255,255,255,0.07);
+    /* Form Fields Grid */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        margin-bottom: 1.5rem;
     }
 
-    /* Grid rows */
-    .field-row {
-        display:grid;
-        grid-template-columns:1fr 1fr;
-        gap:16px;
+    @media (min-width: 640px) {
+        .form-grid-2 {
+            grid-template-columns: 1fr 1fr;
+        }
     }
 
-    /* Field */
-    .field { margin-bottom:18px; }
-
-    .field-label {
-        display:block; font-size:11.5px; font-weight:600;
-        color:var(--muted); text-transform:uppercase;
-        letter-spacing:0.08em; margin-bottom:8px;
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
     }
 
-    .field-wrap { position:relative; display:flex; align-items:center; }
-
-    .field-icon {
-        position:absolute; left:14px;
-        color:var(--gold); font-size:14px;
-        pointer-events:none; z-index:1;
+    .input-group.full-width {
+        grid-column: 1 / -1;
     }
 
-    .field-input {
-        width:100%;
-        padding:13px 14px 13px 40px;
-        background:var(--panel);
-        border:1px solid rgba(255,255,255,0.07);
-        border-radius:11px;
-        color:var(--text);
-        font-family:var(--font-body); font-size:14px;
-        outline:none;
-        transition:border-color 0.2s, box-shadow 0.2s;
+    .input-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #d0d0d0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
-    .field-input::placeholder { color:rgba(240,235,224,0.22); }
-
-    .field-input:focus {
-        border-color:var(--gold);
-        box-shadow:0 0 0 3px rgba(201,168,76,0.12);
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
     }
 
-    .field-input.is-invalid { border-color:rgba(255,69,58,0.5); }
-
-    textarea.field-input {
-        padding-top:13px; padding-bottom:13px;
-        resize:vertical; min-height:80px;
-        line-height:1.6;
+    .input-icon {
+        position: absolute;
+        left: 16px;
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        transition: color 0.3s;
     }
 
-    .field-error {
-        font-size:11.5px; color:#FF6B6B;
-        margin-top:6px;
-        display:flex; align-items:center; gap:5px;
+    .form-control {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 14px 16px 14px 46px;
+        color: #fff;
+        font-family: inherit;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
     }
 
-    /* Password toggle */
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.25);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: rgba(0, 0, 0, 0.4);
+        box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.1);
+    }
+
+    .form-control:focus + .input-icon,
+    .form-control:focus ~ .input-icon {
+        color: var(--primary);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 90px;
+        padding-top: 14px;
+        line-height: 1.5;
+    }
+
+    .input-wrapper.textarea-wrapper .input-icon {
+        top: 16px;
+    }
+
+    .is-invalid {
+        border-color: #ff4d4f !important;
+    }
+
+    .invalid-feedback {
+        color: #ff4d4f;
+        font-size: 0.8rem;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
     .pwd-toggle {
-        position:absolute; right:14px;
-        background:none; border:none; cursor:pointer;
-        color:var(--muted); font-size:14px;
-        transition:color 0.2s; padding:0;
+        position: absolute;
+        right: 16px;
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+        font-size: 1.1rem;
+        transition: color 0.3s;
     }
 
-    .pwd-toggle:hover { color:var(--gold-light); }
-
-    /* Password strength bar */
-    .pwd-strength {
-        height:3px; border-radius:99px;
-        background:rgba(255,255,255,0.07);
-        margin-top:8px; overflow:hidden;
+    .pwd-toggle:hover {
+        color: #fff;
     }
 
-    .pwd-strength-fill {
-        height:100%; border-radius:99px;
-        width:0; transition:width 0.3s, background 0.3s;
+    /* Password Strength */
+    .strength-meter {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        margin-top: 8px;
+        overflow: hidden;
     }
 
-    /* Submit button */
-    .btn-register {
-        width:100%; padding:14px;
-        background:linear-gradient(135deg, var(--gold), var(--gold-light));
-        color:var(--deep); border:none;
-        border-radius:12px;
-        font-family:var(--font-body); font-size:14px; font-weight:700;
-        letter-spacing:0.06em; text-transform:uppercase;
-        cursor:pointer;
-        display:flex; align-items:center; justify-content:center; gap:9px;
-        transition:transform 0.2s, box-shadow 0.2s, opacity 0.2s;
-        box-shadow:0 6px 20px rgba(201,168,76,0.25);
-        position:relative; overflow:hidden;
-        margin-top:8px;
+    .strength-meter-fill {
+        height: 100%;
+        width: 0;
+        border-radius: 2px;
+        transition: width 0.3s ease, background-color 0.3s ease;
     }
 
-    .btn-register::before {
-        content:''; position:absolute;
-        top:0; left:-100%; width:60%; height:100%;
-        background:rgba(255,255,255,0.18);
-        transform:skewX(-20deg);
-        transition:left 0.5s ease;
+    /* Submit Button */
+    .btn-submit {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        color: #000;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 1rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(201, 168, 76, 0.2);
     }
 
-    .btn-register:hover::before { left:150%; }
-
-    .btn-register:hover {
-        transform:translateY(-2px);
-        box-shadow:0 10px 28px rgba(201,168,76,0.38);
+    .btn-submit::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        transform: skewX(-20deg);
+        transition: left 0.6s ease;
     }
 
-    .btn-register:active { transform:translateY(0); opacity:0.9; }
-
-    /* Terms note */
-    .terms-note {
-        font-size:12px; color:var(--muted);
-        text-align:center; margin-top:14px; line-height:1.6;
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(201, 168, 76, 0.3);
+        background: linear-gradient(135deg, var(--primary-light), var(--primary));
     }
 
-    .terms-note a { color:var(--gold-light); text-decoration:none; }
-    .terms-note a:hover { text-decoration:underline; }
-
-    /* Divider */
-    .divider {
-        display:flex; align-items:center; gap:14px;
-        margin:24px 0;
+    .btn-submit:hover::after {
+        left: 200%;
     }
-
-    .divider::before,.divider::after {
-        content:''; flex:1; height:1px;
-        background:rgba(255,255,255,0.07);
-    }
-
-    .divider span { font-size:12px; color:var(--muted); white-space:nowrap; }
 
     /* Footer */
     .form-footer {
-        text-align:center; font-size:13.5px; color:var(--muted);
+        margin-top: 2rem;
+        text-align: center;
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
     }
 
     .form-footer a {
-        color:var(--gold-light); text-decoration:none; font-weight:600;
-        transition:opacity 0.2s;
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s;
     }
 
-    .form-footer a:hover { opacity:0.75; }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 960px) {
-        .side-panel { display:none; }
-        .form-panel { width:100%; border-left:none; padding:40px 32px; min-height:100vh; }
+    .form-footer a:hover {
+        color: var(--primary-light);
     }
 
-    @media (max-width: 560px) {
-        .form-panel { padding:28px 20px; }
-        .field-row   { grid-template-columns:1fr; gap:0; }
-        .form-heading { font-size:22px; }
+    .terms-text {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        text-align: center;
+        margin-top: 1.5rem;
+        line-height: 1.6;
     }
 
-    @media (max-width: 380px) {
-        .form-panel { padding:20px 16px; }
+    .terms-text a {
+        color: var(--primary);
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .terms-text a:hover {
+        color: var(--primary-light);
+    }
+
+    /* Mobile Branding Logo */
+    .mobile-branding {
+        display: none;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    @media (max-width: 991px) {
+        .mobile-branding {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .glass-card {
+            padding: 2rem 1.5rem;
+        }
+    }
+
+    /* Section Divider */
+    .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 1.8rem 0 1.2rem;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    .divider::before, .divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .divider:not(:empty)::before { margin-right: 15px; }
+    .divider:not(:empty)::after { margin-left: 15px; }
+
+    /* Alert */
+    .custom-alert {
+        background: rgba(255, 77, 79, 0.1);
+        border: 1px solid rgba(255, 77, 79, 0.3);
+        border-radius: 12px;
+        padding: 14px 16px;
+        color: #ff4d4f;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        50% { transform: translateX(5px); }
+        75% { transform: translateX(-5px); }
     }
 </style>
 
-<div class="register-page">
+<div class="bg-animation">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
 
-    <!-- ── LEFT DECORATIVE PANEL ── -->
-    <div class="side-panel">
-        <div class="diamond-bg"></div>
-        <div class="side-content">
-            <div class="side-badge"><span></span> Daftar Anggota Baru</div>
-            <h2 class="side-heading">Mulai Perjalanan<br><em>Finansial</em> Anda</h2>
-            <p class="side-desc">
-                Bergabunglah dalam hitungan menit. Lengkapi data diri dan nikmati layanan 
-                simpan pinjam digital Koperasi Tiga Berlian.
-            </p>
-            <div class="steps">
-                <div class="step">
-                    <div class="step-num">1</div>
-                    <div class="step-text">
-                        <h4>Isi Data Diri</h4>
-                        <p>Lengkapi formulir pendaftaran dengan data yang valid.</p>
+<div class="register-container">
+    <!-- Left Branding Side -->
+    <div class="branding-side">
+        <div class="brand-content">
+            <div class="brand-logo">
+                <div class="brand-logo-icon">
+                    <i class="fas fa-gem"></i>
+                </div>
+                <div class="brand-logo-text">TIGA <span>BERLIAN</span></div>
+            </div>
+            
+            <h1 class="brand-title">Mulai Perjalanan<br>Finansial Anda</h1>
+            <p class="brand-subtitle">Bergabunglah dengan Koperasi Tiga Berlian dan nikmati kemudahan akses layanan simpan pinjam digital yang aman dan modern.</p>
+            
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <div class="feature-text">
+                        <h4>Aman & Terpercaya</h4>
+                        <p>Data pribadi Anda dilindungi sepenuhnya dengan standar keamanan enkripsi terkini.</p>
                     </div>
                 </div>
-                <div class="step">
-                    <div class="step-num">2</div>
-                    <div class="step-text">
-                        <h4>Verifikasi Akun</h4>
-                        <p>Tim kami akan memverifikasi data Anda dalam 1×24 jam.</p>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="feature-text">
+                        <h4>Proses Instan</h4>
+                        <p>Pendaftaran akun dan verifikasi diselesaikan dengan cepat kurang dari 24 jam.</p>
                     </div>
                 </div>
-                <div class="step">
-                    <div class="step-num">3</div>
-                    <div class="step-text">
-                        <h4>Mulai Bertransaksi</h4>
-                        <p>Akses dashboard dan nikmati semua layanan koperasi.</p>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="feature-text">
+                        <h4>Transparan</h4>
+                        <p>Sistem layanan yang terbuka dan terukur tanpa adanya biaya yang disembunyikan.</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ── RIGHT FORM PANEL ── -->
-    <div class="form-panel">
-        <div class="form-inner">
-
-            <!-- Logo -->
-            <div class="logo-area">
-                <div class="logo-icon"><i class="fas fa-gem"></i></div>
-                <div>
-                    <div class="logo-name">TIGA <span>BERLIAN</span></div>
-                    <div class="logo-sub">Portal Anggota</div>
+    <!-- Right Form Side -->
+    <div class="form-side">
+        <div class="glass-card">
+            
+            <!-- Mobile Branding Logo -->
+            <div class="mobile-branding">
+                <div class="brand-logo-icon" style="width: 56px; height: 56px; font-size: 28px;">
+                    <i class="fas fa-gem"></i>
                 </div>
+                <div class="brand-logo-text" style="font-size: 22px;">TIGA <span>BERLIAN</span></div>
             </div>
 
-            <h2 class="form-heading">Buat Akun Baru</h2>
-            <p class="form-sub">Lengkapi semua data di bawah ini untuk mendaftar.</p>
+            <div class="form-header">
+                <h2>Buat Akun Baru</h2>
+                <p>Silakan isi informasi di bawah untuk mendaftar menjadi anggota.</p>
+            </div>
 
-            <!-- Alert -->
             @if($errors->any())
-                <div class="alert alert-danger">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    <span>Terdapat kesalahan pada form. Silakan periksa kembali.</span>
+                <div class="custom-alert">
+                    <i class="fas fa-exclamation-triangle" style="margin-top: 3px;"></i>
+                    <div>
+                        <strong>Pendaftaran gagal!</strong> Terdapat kesalahan pada form. Silakan periksa kembali isian Anda.
+                    </div>
                 </div>
             @endif
 
-            <!-- Form -->
             <form method="POST" action="{{ route('register') }}">
                 @csrf
+                
+                <div class="divider">Identitas Diri</div>
 
-                <!-- SECTION: Identitas -->
-                <div class="form-section">Identitas Diri</div>
-
-                <div class="field-row">
+                <div class="form-grid form-grid-2">
                     <!-- Nama Lengkap -->
-                    <div class="field">
-                        <label for="name" class="field-label">Nama Lengkap</label>
-                        <div class="field-wrap">
-                            <i class="fas fa-user field-icon"></i>
-                            <input type="text" id="name" name="name"
-                                class="field-input @error('name') is-invalid @enderror"
-                                value="{{ old('name') }}"
-                                placeholder="Nama lengkap"
-                                required autofocus>
+                    <div class="input-group">
+                        <label class="input-label" for="name">Nama Lengkap</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" id="name" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="Sesuai KTP" required autofocus>
                         </div>
                         @error('name')
-                            <div class="field-error"><i class="fas fa-exclamation-circle"></i> {{ $message }}</div>
+                            <div class="invalid-feedback"><i class="fas fa-times-circle"></i> {{ $message }}</div>
                         @enderror
                     </div>
 
                     <!-- Username -->
-                    <div class="field">
-                        <label for="username" class="field-label">Username</label>
-                        <div class="field-wrap">
-                            <i class="fas fa-at field-icon"></i>
-                            <input type="text" id="username" name="username"
-                                class="field-input @error('username') is-invalid @enderror"
-                                value="{{ old('username') }}"
-                                placeholder="Username unik"
-                                required>
+                    <div class="input-group">
+                        <label class="input-label" for="username">Username</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-at input-icon"></i>
+                            <input type="text" id="username" name="username" class="form-control @error('username') is-invalid @enderror" value="{{ old('username') }}" placeholder="Pilih username" required>
                         </div>
                         @error('username')
-                            <div class="field-error"><i class="fas fa-exclamation-circle"></i> {{ $message }}</div>
+                            <div class="invalid-feedback"><i class="fas fa-times-circle"></i> {{ $message }}</div>
                         @enderror
                     </div>
-                </div>
-
-                <div class="field-row">
+                    
                     <!-- Email -->
-                    <div class="field">
-                        <label for="email" class="field-label">Email</label>
-                        <div class="field-wrap">
-                            <i class="fas fa-envelope field-icon"></i>
-                            <input type="email" id="email" name="email"
-                                class="field-input @error('email') is-invalid @enderror"
-                                value="{{ old('email') }}"
-                                placeholder="contoh@email.com"
-                                required>
+                    <div class="input-group full-width">
+                        <label class="input-label" for="email">Alamat Email</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="email" id="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="contoh@email.com" required>
                         </div>
                         @error('email')
-                            <div class="field-error"><i class="fas fa-exclamation-circle"></i> {{ $message }}</div>
+                            <div class="invalid-feedback"><i class="fas fa-times-circle"></i> {{ $message }}</div>
                         @enderror
                     </div>
 
                     <!-- NIK -->
-                    <div class="field">
-                        <label for="nik" class="field-label">NIK</label>
-                        <div class="field-wrap">
-                            <i class="fas fa-id-card field-icon"></i>
-                            <input type="text" id="nik" name="nik"
-                                class="field-input @error('nik') is-invalid @enderror"
-                                value="{{ old('nik') }}"
-                                placeholder="16 digit NIK"
-                                maxlength="16" inputmode="numeric"
-                                required>
+                    <div class="input-group full-width">
+                        <label class="input-label" for="nik">Nomor Induk Kependudukan (NIK)</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-id-card input-icon"></i>
+                            <input type="text" id="nik" name="nik" class="form-control @error('nik') is-invalid @enderror" value="{{ old('nik') }}" placeholder="16 Digit NIK KTP Anda" maxlength="16" inputmode="numeric" required>
                         </div>
                         @error('nik')
-                            <div class="field-error"><i class="fas fa-exclamation-circle"></i> {{ $message }}</div>
+                            <div class="invalid-feedback"><i class="fas fa-times-circle"></i> {{ $message }}</div>
                         @enderror
                     </div>
                 </div>
 
-                <!-- SECTION: Keamanan -->
-                <div class="form-section">Keamanan Akun</div>
+                <div class="divider">Keamanan</div>
 
-                <div class="field-row">
+                <div class="form-grid form-grid-2">
                     <!-- Password -->
-                    <div class="field">
-                        <label for="password" class="field-label">Password</label>
-                        <div class="field-wrap">
-                            <i class="fas fa-lock field-icon"></i>
-                            <input type="password" id="password" name="password"
-                                class="field-input @error('password') is-invalid @enderror"
-                                placeholder="Min. 8 karakter"
-                                required>
+                    <div class="input-group">
+                        <label class="input-label" for="password">Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Min. 8 karakter" required>
                             <button type="button" class="pwd-toggle" data-target="password">
                                 <i class="fas fa-eye"></i>
                             </button>
                         </div>
-                        <div class="pwd-strength"><div class="pwd-strength-fill" id="pwdStrength"></div></div>
+                        <div class="strength-meter"><div class="strength-meter-fill" id="pwdStrength"></div></div>
                         @error('password')
-                            <div class="field-error"><i class="fas fa-exclamation-circle"></i> {{ $message }}</div>
+                            <div class="invalid-feedback"><i class="fas fa-times-circle"></i> {{ $message }}</div>
                         @enderror
                     </div>
 
                     <!-- Konfirmasi Password -->
-                    <div class="field">
-                        <label for="password_confirmation" class="field-label">Konfirmasi</label>
-                        <div class="field-wrap">
-                            <i class="fas fa-lock field-icon"></i>
-                            <input type="password" id="password_confirmation" name="password_confirmation"
-                                class="field-input"
-                                placeholder="Ulangi password"
-                                required>
+                    <div class="input-group">
+                        <label class="input-label" for="password_confirmation">Konfirmasi Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-shield-alt input-icon"></i>
+                            <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" placeholder="Ulangi password" required>
                             <button type="button" class="pwd-toggle" data-target="password_confirmation">
                                 <i class="fas fa-eye"></i>
                             </button>
@@ -572,112 +688,113 @@
                     </div>
                 </div>
 
-                <!-- SECTION: Kontak -->
-                <div class="form-section">Informasi Kontak</div>
+                <div class="divider">Kontak Informasi</div>
 
-                <!-- Alamat -->
-                <div class="field">
-                    <label for="alamat" class="field-label">Alamat Lengkap</label>
-                    <div class="field-wrap">
-                        <i class="fas fa-map-marker-alt field-icon" style="top:16px; align-self:flex-start; position:absolute;"></i>
-                        <textarea id="alamat" name="alamat"
-                            class="field-input @error('alamat') is-invalid @enderror"
-                            placeholder="Masukkan alamat lengkap"
-                            required>{{ old('alamat') }}</textarea>
+                <div class="form-grid">
+                    <!-- Alamat -->
+                    <div class="input-group full-width">
+                        <label class="input-label" for="alamat">Alamat Lengkap</label>
+                        <div class="input-wrapper textarea-wrapper">
+                            <i class="fas fa-map-marker-alt input-icon"></i>
+                            <textarea id="alamat" name="alamat" class="form-control @error('alamat') is-invalid @enderror" placeholder="Sesuai dengan alamat tempat tinggal" required>{{ old('alamat') }}</textarea>
+                        </div>
+                        @error('alamat')
+                            <div class="invalid-feedback"><i class="fas fa-times-circle"></i> {{ $message }}</div>
+                        @enderror
                     </div>
-                    @error('alamat')
-                        <div class="field-error"><i class="fas fa-exclamation-circle"></i> {{ $message }}</div>
-                    @enderror
+
+                    <!-- No HP -->
+                    <div class="input-group full-width">
+                        <label class="input-label" for="no_hp">No. Handphone / WhatsApp</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-phone-alt input-icon"></i>
+                            <input type="text" id="no_hp" name="no_hp" class="form-control @error('no_hp') is-invalid @enderror" value="{{ old('no_hp') }}" placeholder="Contoh: 08123456789" inputmode="numeric" required>
+                        </div>
+                        @error('no_hp')
+                            <div class="invalid-feedback"><i class="fas fa-times-circle"></i> {{ $message }}</div>
+                        @enderror
+                    </div>
                 </div>
 
-                <!-- No HP -->
-                <div class="field">
-                    <label for="no_hp" class="field-label">No. HP / WhatsApp</label>
-                    <div class="field-wrap">
-                        <i class="fas fa-phone field-icon"></i>
-                        <input type="text" id="no_hp" name="no_hp"
-                            class="field-input @error('no_hp') is-invalid @enderror"
-                            value="{{ old('no_hp') }}"
-                            placeholder="08123456789"
-                            inputmode="numeric"
-                            required>
-                    </div>
-                    @error('no_hp')
-                        <div class="field-error"><i class="fas fa-exclamation-circle"></i> {{ $message }}</div>
-                    @enderror
-                </div>
-
-                <!-- Submit -->
-                <button type="submit" class="btn-register">
-                    <i class="fas fa-user-plus"></i>
-                    Daftar Sekarang
-                </button>
-
-                <p class="terms-note">
-                    Dengan mendaftar, Anda menyetujui
-                    <a href="#">Syarat & Ketentuan</a> serta
-                    <a href="#">Kebijakan Privasi</a> kami.
+                <p class="terms-text">
+                    Dengan mendaftar, Anda menyetujui <a href="#">Syarat Layanan</a> dan <a href="#">Kebijakan Privasi</a> Koperasi Tiga Berlian.
                 </p>
+
+                <button type="submit" class="btn-submit">
+                    Daftar Sekarang <i class="fas fa-arrow-right"></i>
+                </button>
+                
+                <div class="form-footer">
+                    Sudah memiliki akun? <a href="{{ route('login') }}">Masuk di sini</a>
+                </div>
             </form>
-
-            <div class="divider"><span>Sudah punya akun?</span></div>
-            <p class="form-footer">
-                <a href="{{ route('login') }}">Masuk ke akun Anda &rarr;</a>
-            </p>
-
         </div>
     </div>
 </div>
 
 <script>
-    // Password visibility toggle
+    // Password toggler
     document.querySelectorAll('.pwd-toggle').forEach(btn => {
         btn.addEventListener('click', () => {
             const input = document.getElementById(btn.dataset.target);
-            const icon  = btn.querySelector('i');
+            const icon = btn.querySelector('i');
             if (input.type === 'password') {
                 input.type = 'text';
-                icon.classList.replace('fa-eye','fa-eye-slash');
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
             } else {
                 input.type = 'password';
-                icon.classList.replace('fa-eye-slash','fa-eye');
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
             }
         });
     });
 
-    // Password strength indicator
-    const pwdInput    = document.getElementById('password');
+    // Password strength evaluator
+    const pwdInput = document.getElementById('password');
     const strengthBar = document.getElementById('pwdStrength');
 
-    pwdInput.addEventListener('input', () => {
-        const v = pwdInput.value;
-        let score = 0;
-        if (v.length >= 8)            score++;
-        if (/[A-Z]/.test(v))          score++;
-        if (/[0-9]/.test(v))          score++;
-        if (/[^A-Za-z0-9]/.test(v))   score++;
+    if (pwdInput && strengthBar) {
+        pwdInput.addEventListener('input', () => {
+            const val = pwdInput.value;
+            let score = 0;
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
 
-        const widths = ['0%','25%','50%','75%','100%'];
-        const colors = ['transparent','#FF6B6B','#FFAA00','#E8C97A','#6EDB8A'];
-        strengthBar.style.width      = widths[score];
-        strengthBar.style.background = colors[score];
+            const widths = ['0%', '25%', '50%', '75%', '100%'];
+            const colors = ['transparent', '#ff4d4f', '#faad14', '#52c41a', '#52c41a'];
+            
+            strengthBar.style.width = widths[score];
+            strengthBar.style.backgroundColor = colors[score];
+        });
+    }
+
+    // Number only inputs
+    const numericInputs = ['nik', 'no_hp'];
+    numericInputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        }
     });
 
-    // Numeric-only inputs
-    ['nik','no_hp'].forEach(id => {
-        document.getElementById(id).addEventListener('input', function() {
-            this.value = this.value.replace(/[^0-9]/g, '');
-        });
-    });
-
-    // Auto-dismiss alerts
-    setTimeout(() => {
-        document.querySelectorAll('.alert').forEach(el => {
-            el.style.transition = 'opacity 0.4s, transform 0.4s';
-            el.style.opacity    = '0';
-            el.style.transform  = 'translateY(-6px)';
-            setTimeout(() => el.remove(), 400);
-        });
-    }, 5000);
+    // Auto dismiss old alerts
+    const alerts = document.querySelectorAll('.custom-alert');
+    if (alerts.length > 0) {
+        setTimeout(() => {
+            alerts.forEach(alert => {
+                alert.style.transition = 'all 0.4s ease-out';
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    if(alert.parentNode) alert.parentNode.removeChild(alert);
+                }, 400);
+            });
+        }, 5000);
+    }
 </script>
 @endsection

@@ -51,7 +51,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/anggota/import', [AdminAnggotaController::class, 'import'])->name('anggota.import');
     Route::get('/anggota/export', [AdminAnggotaController::class, 'export'])->name('anggota.export');
     Route::get('/anggota/template', [AdminAnggotaController::class, 'downloadTemplate'])->name('anggota.template');
-    Route::resource('anggota', AdminAnggotaController::class);
+    Route::resource('anggota', AdminAnggotaController::class)->parameters([
+        'anggota' => 'anggota'
+    ]);
     Route::put('/anggota/{id}/reset-password', [AdminAnggotaController::class, 'resetPassword'])->name('anggota.reset-password');
     Route::get('/anggota/{id}/detail', [AdminAnggotaController::class, 'getDetail'])->name('anggota.detail');
     Route::put('/anggota/{id}/toggle-status', [AdminAnggotaController::class, 'toggleStatus'])->name('anggota.toggle-status');

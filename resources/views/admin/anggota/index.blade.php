@@ -19,10 +19,12 @@
     .member-card {
         transition: transform 0.2s;
         border-left: 4px solid transparent;
+        cursor: pointer;
     }
     .member-card:hover {
         transform: translateX(5px);
         border-left-color: #667eea;
+        background-color: #f8f9fa;
     }
     .stats-card {
         border-radius: 10px;
@@ -38,12 +40,6 @@
         justify-content: center;
         font-size: 24px;
     }
-    .table > tbody > tr {
-        cursor: pointer;
-    }
-    .table > tbody > tr:hover {
-        background-color: #f8f9fa;
-    }
     .avatar-circle {
         width: 40px;
         height: 40px;
@@ -56,11 +52,18 @@
         font-weight: bold;
         font-size: 18px;
     }
+    .table > tbody > tr {
+        cursor: pointer;
+    }
+    .gap-1 {
+        gap: 0.25rem;
+    }
 </style>
 @endsection
 
 @section('content')
 <div class="container-fluid">
+
     <!-- Header -->
     <div class="row mb-4">
         <div class="col-12">
@@ -76,15 +79,28 @@
         </div>
     </div>
 
+    {{-- Flash Messages --}}
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
     <!-- Statistics Cards -->
     <div class="row mb-4">
         <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card stats-card border-left-primary h-100 py-2">
+            <div class="card stats-card h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                Total Anggota</div>
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Anggota</div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $totalAnggota ?? $anggotas->total() }}</div>
                         </div>
                         <div class="col-auto">
@@ -96,14 +112,12 @@
                 </div>
             </div>
         </div>
-
         <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card stats-card border-left-success h-100 py-2">
+            <div class="card stats-card h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                Anggota Aktif</div>
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Anggota Aktif</div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $anggotaAktif ?? $anggotas->count() }}</div>
                         </div>
                         <div class="col-auto">
@@ -115,14 +129,12 @@
                 </div>
             </div>
         </div>
-
         <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card stats-card border-left-info h-100 py-2">
+            <div class="card stats-card h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                Total Simpanan</div>
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Simpanan</div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">
                                 Rp {{ number_format($totalSimpanan ?? 0, 0, ',', '.') }}
                             </div>
@@ -136,14 +148,12 @@
                 </div>
             </div>
         </div>
-
         <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card stats-card border-left-warning h-100 py-2">
+            <div class="card stats-card h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                Total Pinjaman</div>
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total Pinjaman</div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">
                                 Rp {{ number_format($totalPinjaman ?? 0, 0, ',', '.') }}
                             </div>
@@ -175,10 +185,8 @@
                     <label class="form-label">Pencarian</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fas fa-search"></i></span>
-                        <input type="text" 
-                               name="search" 
-                               class="form-control" 
-                               placeholder="Cari nama, NIK, email, no. HP..." 
+                        <input type="text" name="search" class="form-control"
+                               placeholder="Cari nama, NIK, email, no. HP..."
                                value="{{ request('search') }}">
                     </div>
                     <small class="text-muted">Cari berdasarkan nama, NIK, email, atau no. HP</small>
@@ -197,8 +205,7 @@
                     </button>
                 </div>
             </form>
-            
-            @if(request()->has('search') || request()->has('tanggal_awal') || request()->has('tanggal_akhir'))
+            @if(request()->hasAny(['search', 'tanggal_awal', 'tanggal_akhir']))
             <div class="mt-3">
                 <a href="{{ route('admin.anggota.index') }}" class="btn btn-sm btn-secondary">
                     <i class="fas fa-times me-1"></i>Reset Filter
@@ -208,7 +215,7 @@
         </div>
     </div>
 
-    <!-- Tombol Tambah Anggota -->
+    <!-- Tombol Aksi -->
     <div class="mb-4">
         <a href="{{ route('admin.anggota.create') }}" class="btn btn-primary">
             <i class="fas fa-user-plus me-2"></i>Tambah Anggota Baru
@@ -232,15 +239,18 @@
                     <i class="fas fa-download me-1"></i>Export
                 </button>
                 <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="#" onclick="exportPDF()"><i class="fas fa-file-pdf me-2 text-danger"></i>PDF</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="exportExcel()"><i class="fas fa-file-excel me-2 text-success"></i>Excel</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printTable()"><i class="fas fa-print me-2 text-info"></i>Print</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="exportPDF()">
+                        <i class="fas fa-file-pdf me-2 text-danger"></i>PDF</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="exportExcel()">
+                        <i class="fas fa-file-excel me-2 text-success"></i>Excel</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="window.print()">
+                        <i class="fas fa-print me-2 text-info"></i>Print</a></li>
                 </ul>
             </div>
         </div>
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                <table class="table table-bordered table-hover" width="100%" cellspacing="0">
                     <thead class="bg-light">
                         <tr>
                             <th width="5%">No</th>
@@ -257,13 +267,13 @@
                     </thead>
                     <tbody>
                         @forelse($anggotas as $index => $anggota)
-                        <tr class="member-card" onclick="viewDetail({{ $anggota->id }})">
+                        <tr class="member-card" data-href="{{ route('admin.anggota.show', $anggota->id) }}">
                             <td>{{ $anggotas->firstItem() + $index }}</td>
                             <td class="text-center">
                                 @if($anggota->foto)
-                                    <img src="{{ asset('storage/' . $anggota->foto) }}" 
-                                         alt="Foto" 
-                                         class="rounded-circle" 
+                                    <img src="{{ asset('storage/' . $anggota->foto) }}"
+                                         alt="Foto"
+                                         class="rounded-circle"
                                          width="40" height="40"
                                          style="object-fit: cover;">
                                 @else
@@ -273,8 +283,7 @@
                                 @endif
                             </td>
                             <td>
-                                <strong>{{ $anggota->user->name }}</strong>
-                                <br>
+                                <strong>{{ $anggota->user->name }}</strong><br>
                                 <small class="text-muted">ID: AG-{{ str_pad($anggota->id, 5, '0', STR_PAD_LEFT) }}</small>
                             </td>
                             <td>{{ $anggota->user->username }}</td>
@@ -289,32 +298,45 @@
                                     <span class="badge bg-danger">Nonaktif</span>
                                 @endif
                             </td>
-                            <td>
-                                <div class="btn-group" role="group">
+                            <td onclick="event.stopPropagation()">
+                                <div class="d-flex flex-wrap gap-1">
+                                    <!-- Tombol Detail -->
                                     <a href="{{ route('admin.anggota.show', $anggota->id) }}" 
                                        class="btn btn-info btn-sm btn-action" 
-                                       title="Detail"
-                                       onclick="event.stopPropagation()">
+                                       title="Detail">
                                         <i class="fas fa-eye"></i>
                                     </a>
+
+                                    <!-- Tombol Edit -->
                                     <a href="{{ route('admin.anggota.edit', $anggota->id) }}" 
                                        class="btn btn-warning btn-sm btn-action" 
-                                       title="Edit"
-                                       onclick="event.stopPropagation()">
+                                       title="Edit">
                                         <i class="fas fa-edit"></i>
                                     </a>
-                                    <button type="button" 
-                                            class="btn btn-primary btn-sm btn-action" 
-                                            title="Reset Password"
-                                            onclick="event.stopPropagation(); resetPassword({{ $anggota->id }})">
-                                        <i class="fas fa-key"></i>
-                                    </button>
-                                    <button type="button" 
-                                            class="btn btn-danger btn-sm btn-action" 
-                                            title="Hapus"
-                                            onclick="event.stopPropagation(); confirmDelete({{ $anggota->id }})">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
+
+                                    <!-- Form Reset Password -->
+                                    <form action="{{ route('admin.anggota.reset-password', $anggota->id) }}" 
+                                          method="POST" 
+                                          style="display: inline-block;"
+                                          onsubmit="return confirm('Reset password {{ addslashes($anggota->user->name) }} menjadi password123?')">
+                                        @csrf
+                                        @method('PUT')
+                                        <button type="submit" class="btn btn-primary btn-sm btn-action" title="Reset Password">
+                                            <i class="fas fa-key"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Form Hapus -->
+                                    <form action="{{ route('admin.anggota.destroy', $anggota->id) }}" 
+                                          method="POST" 
+                                          style="display: inline-block;"
+                                          onsubmit="return confirm('Yakin ingin menghapus anggota {{ addslashes($anggota->user->name) }}? Data tidak dapat dikembalikan!')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm btn-action" title="Hapus">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
@@ -336,7 +358,7 @@
             <!-- Pagination -->
             <div class="d-flex justify-content-between align-items-center mt-4">
                 <div class="text-muted">
-                    Menampilkan {{ $anggotas->firstItem() ?? 0 }} - {{ $anggotas->lastItem() ?? 0 }} 
+                    Menampilkan {{ $anggotas->firstItem() ?? 0 }} - {{ $anggotas->lastItem() ?? 0 }}
                     dari {{ $anggotas->total() }} data
                 </div>
                 <div>
@@ -364,8 +386,8 @@
                         <label class="form-label">Pilih File Excel</label>
                         <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required>
                         <small class="text-muted">
-                            Format file: .xlsx, .xls, atau .csv. 
-                            <a href="#" class="text-primary">Download template</a>
+                            Format file: .xlsx, .xls, atau .csv.
+                            <a href="{{ route('admin.anggota.template') }}" class="text-primary">Download template</a>
                         </small>
                     </div>
                     <div class="alert alert-info">
@@ -381,92 +403,48 @@
         </div>
     </div>
 </div>
-
-<!-- Form Delete (hidden) -->
-<form id="deleteForm" method="POST" style="display: none;">
-    @csrf
-    @method('DELETE')
-</form>
-
-<!-- Form Reset Password (hidden) -->
-<form id="resetPasswordForm" method="POST" style="display: none;">
-    @csrf
-    @method('PUT')
-</form>
 @endsection
 
 @section('scripts')
 <script>
-    // Konfirmasi hapus
-    function confirmDelete(id) {
-        Swal.fire({
-            title: 'Konfirmasi Hapus',
-            text: "Apakah Anda yakin ingin menghapus anggota ini?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Ya, Hapus!',
-            cancelButtonText: 'Batal'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                var form = document.getElementById('deleteForm');
-                form.action = '/admin/anggota/' + id;
-                form.submit();
-            }
-        })
-    }
-
-    // Reset password
-    function resetPassword(id) {
-        Swal.fire({
-            title: 'Reset Password',
-            text: "Password akan direset menjadi 'password123'. Lanjutkan?",
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Ya, Reset!',
-            cancelButtonText: 'Batal'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                var form = document.getElementById('resetPasswordForm');
-                form.action = '/admin/anggota/' + id + '/reset-password';
-                form.submit();
-            }
-        })
-    }
-
-    // View detail
-    function viewDetail(id) {
-        window.location.href = '/admin/anggota/' + id;
-    }
+    // Handle klik pada baris tabel untuk redirect ke detail
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.member-card').forEach(row => {
+            row.addEventListener('click', function(e) {
+                // Cegah redirect jika klik pada tombol aksi
+                if (e.target.closest('.btn-action') || 
+                    e.target.closest('button') || 
+                    e.target.closest('a') ||
+                    e.target.closest('form')) {
+                    return;
+                }
+                const href = this.getAttribute('data-href');
+                if (href) {
+                    window.location.href = href;
+                }
+            });
+        });
+    });
 
     // Export functions
     function exportPDF() {
-        window.location.href = '{{ route("admin.anggota.export") }}?format=pdf&' + window.location.search.substring(1);
+        var params = window.location.search ? window.location.search.substring(1) : '';
+        window.location.href = '{{ route("admin.anggota.export") }}?format=pdf&' + params;
     }
 
     function exportExcel() {
-        window.location.href = '{{ route("admin.anggota.export") }}?format=excel&' + window.location.search.substring(1);
+        var params = window.location.search ? window.location.search.substring(1) : '';
+        window.location.href = '{{ route("admin.anggota.export") }}?format=excel&' + params;
     }
 
-    function printTable() {
-        window.print();
-    }
-
-    // Initialize tooltips
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'))
-    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl)
-    });
-
-    // Auto hide alert
+    // Auto hide flash alerts setelah 5 detik
     setTimeout(function() {
-        document.querySelectorAll('.alert').forEach(function(alert) {
-            alert.style.transition = 'opacity 0.5s';
-            alert.style.opacity = '0';
-            setTimeout(() => alert.remove(), 500);
+        document.querySelectorAll('.alert').forEach(function(el) {
+            el.style.transition = 'opacity 0.5s';
+            el.style.opacity = '0';
+            setTimeout(function() { 
+                if(el.remove) el.remove(); 
+            }, 500);
         });
     }, 5000);
 </script>
