@@ -6,7 +6,7 @@
     <title>Koperasi Tiga Berlian</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <style>
@@ -17,22 +17,22 @@
         html { scroll-behavior: smooth; }
 
         :root {
-            --crimson:      #B91C1C;
-            --crimson-mid:  #DC2626;
-            --crimson-dark: #7F1D1D;
-            --crimson-pale: #FEF2F2;
-            --gold:         #C9973A;
-            --gold-light:   #F0C96A;
-            --bg:           #080504;
-            --bg-2:         #100806;
-            --surface:      rgba(255,255,255,0.03);
-            --border:       rgba(255,255,255,0.07);
-            --border-red:   rgba(185,28,28,0.25);
-            --text:         rgba(255,255,255,0.92);
-            --text-muted:   rgba(255,255,255,0.44);
-            --text-dim:     rgba(255,255,255,0.22);
+            --crimson:      #A855F7;
+            --crimson-mid:  #9333EA;
+            --crimson-dark: #7E22CE;
+            --crimson-pale: #FAF5FF;
+            --gold:         #C084FC;
+            --gold-light:   #A855F7;
+            --bg:           #FFFFFF;
+            --bg-2:         #F8FAFC;
+            --surface:      #FFFFFF;
+            --border:       rgba(0,0,0,0.08);
+            --border-red:   rgba(168,85,247,0.25);
+            --text:         #0F172A;
+            --text-muted:   #475569;
+            --text-dim:     #94A3B8;
             --font-body:    'Sora', sans-serif;
-            --font-display: 'Cormorant Garamond', serif;
+            --font-display: 'Outfit', serif;
             --nav-h:        76px;
         }
 
@@ -73,21 +73,21 @@
         .blob-1 {
             width: 580px; height: 580px;
             top: -15%; left: -12%;
-            background: radial-gradient(circle, rgba(185,28,28,0.28) 0%, transparent 65%);
+            background: radial-gradient(circle, rgba(168,85,247,0.28) 0%, transparent 65%);
             animation: drift1 25s ease-in-out infinite alternate;
         }
 
         .blob-2 {
             width: 460px; height: 460px;
             bottom: -10%; right: -8%;
-            background: radial-gradient(circle, rgba(127,29,29,0.2) 0%, transparent 65%);
+            background: radial-gradient(circle, rgba(126,34,206,0.2) 0%, transparent 65%);
             animation: drift2 30s ease-in-out infinite alternate;
         }
 
         .blob-3 {
             width: 300px; height: 300px;
             top: 40%; right: 15%;
-            background: radial-gradient(circle, rgba(201,151,58,0.1) 0%, transparent 65%);
+            background: radial-gradient(circle, rgba(216,180,254,0.1) 0%, transparent 65%);
             animation: drift1 35s ease-in-out infinite alternate-reverse;
         }
 
@@ -99,7 +99,7 @@
             position: fixed;
             inset: 0;
             z-index: 0;
-            background-image: radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px);
+            background-image: radial-gradient(circle, rgba(0,0,0,0.05) 1px, transparent 1px);
             background-size: 40px 40px;
             pointer-events: none;
         }
@@ -116,7 +116,7 @@
         }
 
         .navbar.scrolled {
-            background: rgba(8,5,4,0.88);
+            background: rgba(255,255,255,0.88);
             backdrop-filter: blur(24px);
             border-bottom: 1px solid var(--border);
         }
@@ -149,7 +149,7 @@
             font-size: 15px;
             color: #fff;
             position: relative;
-            box-shadow: 0 4px 18px rgba(185,28,28,0.45);
+            box-shadow: 0 4px 18px rgba(168,85,247,0.45);
             flex-shrink: 0;
         }
 
@@ -164,7 +164,7 @@
         }
 
         .logo-text { display: flex; flex-direction: column; line-height: 1; }
-        .logo-name { font-size: 18px; font-weight: 700; color: #fff; }
+        .logo-name { font-size: 18px; font-weight: 700; color: var(--text); }
         .logo-name span { color: var(--gold-light); }
         .logo-sub {
             font-family: var(--font-body);
@@ -203,7 +203,7 @@
             transform-origin: left;
         }
 
-        .nav-links a:hover { color: #fff; }
+        .nav-links a:hover { color: var(--crimson); }
         .nav-links a:hover::after { transform: scaleX(1); }
 
         /* Nav actions */
@@ -226,9 +226,9 @@
         }
 
         .btn-ghost:hover {
-            border-color: rgba(255,255,255,0.2);
-            color: #fff;
-            background: rgba(255,255,255,0.04);
+            border-color: var(--crimson);
+            color: var(--crimson);
+            background: var(--crimson-pale);
         }
 
         .btn-cta {
@@ -241,7 +241,7 @@
             color: #fff;
             cursor: pointer;
             transition: background 0.2s, transform 0.18s, box-shadow 0.2s;
-            box-shadow: 0 4px 20px rgba(185,28,28,0.38);
+            box-shadow: 0 4px 20px rgba(168,85,247,0.38);
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -251,7 +251,7 @@
         .btn-cta:hover {
             background: var(--crimson-mid);
             transform: translateY(-2px);
-            box-shadow: 0 8px 28px rgba(185,28,28,0.48);
+            box-shadow: 0 8px 28px rgba(168,85,247,0.48);
         }
 
         /* Hamburger */
@@ -274,9 +274,9 @@
             transition: all 0.28s;
         }
 
-        .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); background: #fff; }
+        .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); background: var(--crimson); }
         .hamburger.open span:nth-child(2) { opacity: 0; }
-        .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); background: #fff; }
+        .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); background: var(--crimson); }
 
         /* Mobile drawer */
         .mobile-menu {
@@ -284,7 +284,7 @@
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
             z-index: 999;
-            background: rgba(8,5,4,0.97);
+            background: rgba(255,255,255,0.97);
             backdrop-filter: blur(24px);
             flex-direction: column;
             align-items: center;
@@ -309,7 +309,7 @@
             transition: color 0.2s;
         }
 
-        .mobile-menu a:hover { color: #fff; }
+        .mobile-menu a:hover { color: var(--crimson); }
 
         .mobile-actions {
             display: flex;
@@ -351,14 +351,14 @@
             align-items: center;
             gap: 10px;
             border: 1px solid var(--border-red);
-            background: rgba(185,28,28,0.08);
+            background: rgba(168,85,247,0.08);
             border-radius: 100px;
             padding: 7px 18px;
             font-size: 11px;
             font-weight: 600;
             letter-spacing: 0.14em;
             text-transform: uppercase;
-            color: rgba(240,201,106,0.9);
+            color: rgba(216,180,254,0.9);
             margin-bottom: 28px;
             animation: rise 0.7s cubic-bezier(.22,1,.36,1) both;
         }
@@ -377,7 +377,7 @@
             font-size: clamp(44px, 6.5vw, 88px);
             font-weight: 700;
             line-height: 1.06;
-            color: #fff;
+            color: var(--text);
             margin-bottom: 24px;
             animation: rise 0.7s 0.1s cubic-bezier(.22,1,.36,1) both;
         }
@@ -419,7 +419,7 @@
             align-items: center;
             gap: 10px;
             transition: background 0.2s, transform 0.18s, box-shadow 0.2s;
-            box-shadow: 0 6px 28px rgba(185,28,28,0.42);
+            box-shadow: 0 6px 28px rgba(168,85,247,0.42);
             position: relative;
             overflow: hidden;
         }
@@ -438,12 +438,12 @@
         .btn-hero-primary:hover {
             background: var(--crimson-mid);
             transform: translateY(-2px);
-            box-shadow: 0 10px 38px rgba(185,28,28,0.52);
+            box-shadow: 0 10px 38px rgba(168,85,247,0.52);
         }
 
         .btn-hero-outline {
             padding: 14px 28px;
-            border: 1px solid rgba(255,255,255,0.12);
+            border: 1px solid var(--border);
             border-radius: 100px;
             font-family: var(--font-body);
             font-size: 14px;
@@ -456,9 +456,9 @@
         }
 
         .btn-hero-outline:hover {
-            border-color: rgba(255,255,255,0.25);
-            color: #fff;
-            background: rgba(255,255,255,0.04);
+            border-color: var(--crimson);
+            color: var(--crimson);
+            background: var(--crimson-pale);
         }
 
         /* Scroll indicator */
@@ -580,7 +580,7 @@
             font-family: var(--font-display);
             font-size: clamp(30px, 3.5vw, 50px);
             font-weight: 700;
-            color: #fff;
+            color: var(--text);
             line-height: 1.12;
             margin-bottom: 16px;
         }
@@ -625,7 +625,7 @@
         }
 
         .feature-item:hover {
-            background: rgba(255,255,255,0.03);
+            background: var(--bg-2);
             border-color: var(--border);
         }
 
@@ -637,14 +637,14 @@
             justify-content: center;
             font-size: 17px;
             flex-shrink: 0;
-            background: rgba(185,28,28,0.12);
+            background: rgba(168,85,247,0.12);
             border: 1px solid var(--border-red);
-            color: #F87171;
+            color: var(--crimson-mid);
             transition: background 0.25s;
         }
 
         .feature-item:hover .fi-icon {
-            background: rgba(185,28,28,0.2);
+            background: rgba(168,85,247,0.2);
         }
 
         .fi-body { display: flex; flex-direction: column; gap: 5px; }
@@ -652,7 +652,7 @@
         .fi-title {
             font-size: 16px;
             font-weight: 600;
-            color: #fff;
+            color: var(--text);
         }
 
         .fi-desc {
@@ -696,7 +696,7 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: radial-gradient(ellipse 80% 80% at 50% 0%, rgba(185,28,28,0.1) 0%, transparent 70%);
+            background: radial-gradient(ellipse 80% 80% at 50% 0%, rgba(168,85,247,0.1) 0%, transparent 70%);
             opacity: 0;
             transition: opacity 0.3s;
         }
@@ -704,7 +704,7 @@
         .service-card:hover {
             border-color: var(--border-red);
             transform: translateY(-6px);
-            background: rgba(255,255,255,0.04);
+            background: var(--bg-2);
         }
 
         .service-card:hover::before { opacity: 1; }
@@ -725,20 +725,20 @@
         .sc-icon {
             width: 52px; height: 52px;
             border-radius: 13px;
-            background: rgba(185,28,28,0.1);
+            background: rgba(168,85,247,0.1);
             border: 1px solid var(--border-red);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 20px;
-            color: #F87171;
+            color: var(--crimson-mid);
             margin-bottom: 24px;
         }
 
         .sc-title {
             font-size: 18px;
             font-weight: 600;
-            color: #fff;
+            color: var(--text);
             margin-bottom: 10px;
         }
 
@@ -758,7 +758,7 @@
             font-weight: 600;
             letter-spacing: 0.06em;
             text-transform: uppercase;
-            color: #F87171;
+            color: var(--crimson-mid);
             opacity: 0;
             transform: translateY(4px);
             transition: opacity 0.25s, transform 0.25s;
@@ -785,7 +785,7 @@
             text-align: center;
             position: relative;
             overflow: hidden;
-            background: rgba(185,28,28,0.06);
+            background: rgba(168,85,247,0.06);
         }
 
         .cta-box::before {
@@ -803,7 +803,7 @@
             top: -80px; left: 50%;
             transform: translateX(-50%);
             width: 400px; height: 240px;
-            background: radial-gradient(ellipse, rgba(185,28,28,0.22) 0%, transparent 65%);
+            background: radial-gradient(ellipse, rgba(168,85,247,0.22) 0%, transparent 65%);
             pointer-events: none;
         }
 
@@ -811,7 +811,7 @@
             font-family: var(--font-display);
             font-size: clamp(30px, 3.5vw, 52px);
             font-weight: 700;
-            color: #fff;
+            color: var(--text);
             margin-bottom: 16px;
             position: relative;
             z-index: 1;
@@ -886,7 +886,7 @@
             transition: color 0.2s;
         }
 
-        .footer-links a:hover { color: #fff; }
+        .footer-links a:hover { color: var(--crimson); }
 
         .footer-bottom {
             display: flex;
@@ -1027,7 +1027,7 @@
             <div class="nav-actions">
                 @if(Route::has('login'))
                     @auth
-                        <a href="{{ url('/dashboard') }}" class="btn-cta">
+                        <a href="{{ route(Auth::user()->role === 'admin' ? 'admin.dashboard' : 'anggota.dashboard') }}" class="btn-cta">
                             <i class="fas fa-layout"></i> Dashboard
                         </a>
                     @else
@@ -1055,7 +1055,7 @@
         <div class="mobile-actions">
             @if(Route::has('login'))
                 @auth
-                    <a href="{{ url('/dashboard') }}" class="btn-cta">Dashboard <i class="fas fa-arrow-right"></i></a>
+                    <a href="{{ route(Auth::user()->role === 'admin' ? 'admin.dashboard' : 'anggota.dashboard') }}" class="btn-cta">Dashboard <i class="fas fa-arrow-right"></i></a>
                 @else
                     <a href="{{ route('login') }}" class="btn-ghost">Masuk</a>
                     <a href="{{ route('register') }}" class="btn-cta">Daftar Sekarang <i class="fas fa-arrow-right"></i></a>
@@ -1081,7 +1081,7 @@
                 </p>
                 <div class="hero-btns">
                     @auth
-                        <a href="{{ url('/dashboard') }}" class="btn-hero-primary">
+                        <a href="{{ route(Auth::user()->role === 'admin' ? 'admin.dashboard' : 'anggota.dashboard') }}" class="btn-hero-primary">
                             Masuk Dashboard <i class="fas fa-arrow-right"></i>
                         </a>
                     @else
@@ -1222,7 +1222,7 @@
                 <p class="cta-desc">Daftarkan diri Anda sekarang dan nikmati kemudahan pengelolaan keuangan bersama ribuan anggota lainnya.</p>
                 <div class="cta-btns">
                     @auth
-                        <a href="{{ url('/dashboard') }}" class="btn-hero-primary">
+                        <a href="{{ route(Auth::user()->role === 'admin' ? 'admin.dashboard' : 'anggota.dashboard') }}" class="btn-hero-primary">
                             Masuk Dashboard <i class="fas fa-arrow-right"></i>
                         </a>
                     @else
