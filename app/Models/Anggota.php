@@ -12,7 +12,7 @@ class Anggota extends Model
     protected $table = 'anggotas';
     
     protected $fillable = [
-        'user_id', 'nik', 'alamat', 'no_hp', 'tanggal_daftar'
+        'user_id', 'nik', 'alamat', 'no_hp', 'tanggal_daftar', 'status_keuangan', 'catatan_sistem'
     ];
 
     protected $casts = [

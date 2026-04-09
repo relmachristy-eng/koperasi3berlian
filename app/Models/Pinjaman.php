@@ -20,6 +20,7 @@ class Pinjaman extends Model
         'total_bayar',
         'angsuran_per_bulan',
         'sisa_pinjaman',
+        'gagal_bayar_count',
         'total_terbayar',
         'catatan_admin',
         'status',

@@ -90,6 +90,35 @@ class PinjamanController extends Controller
                     'tanggal'         => now(),
                 ]);
 
+                // Integrasi WhatsApp Fonnte Notification
+                $token = env('FONNTE_TOKEN');
+                if ($token && $pinjaman->anggota && $pinjaman->anggota->no_hp) {
+                    $nama = $pinjaman->anggota->user->name ?? 'Anggota';
+                    $target = $pinjaman->anggota->no_hp;
+                    $pesan = "Halo *$nama*,\n\nPengajuan Pinjaman Anda sejumlah *Rp " . number_format($jumlah, 0, ',', '.') . "* telah *DISETUJUI*.\nSilakan cek dashboard portal Anda untuk melihat jadwal dan rincian angsuran.\n\n_Terima kasih,\nAdmin Koperasi Tiga Berlian_";
+                    
+                    $curl = curl_init();
+                    curl_setopt_array($curl, array(
+                        CURLOPT_URL => 'https://api.fonnte.com/send',
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_ENCODING => '',
+                        CURLOPT_MAXREDIRS => 10,
+                        CURLOPT_TIMEOUT => 0,
+                        CURLOPT_FOLLOWLOCATION => true,
+                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                        CURLOPT_CUSTOMREQUEST => 'POST',
+                        CURLOPT_POSTFIELDS => array(
+                            'target' => $target,
+                            'message' => $pesan,
+                        ),
+                        CURLOPT_HTTPHEADER => array(
+                            "Authorization: $token"
+                        ),
+                    ));
+                    curl_exec($curl);
+                    curl_close($curl);
+                }
+
             } else {
                 $pinjaman->update([
                     'status'        => 'ditolak',
@@ -157,5 +186,30 @@ class PinjamanController extends Controller
 
         return redirect()->route('admin.pinjaman.show', $id)
             ->with('success', 'Angsuran berhasil dicatat.');
+    }
+
+    public function tandaiGagalBayar(Request $request, $id)
+    {
+        $pinjaman = Pinjaman::with('anggota')->findOrFail($id);
+
+        if ($pinjaman->status !== 'disetujui' && $pinjaman->status !== 'lunas') {
+            return redirect()->back()->with('error', 'Hanya pinjaman yang berjalan yang dapat dicatat pelanggarannya.');
+        }
+
+        DB::transaction(function () use ($pinjaman) {
+            $pinjaman->increment('gagal_bayar_count');
+
+            if ($pinjaman->gagal_bayar_count >= 2) {
+                if ($pinjaman->anggota) {
+                    $pinjaman->anggota->update([
+                        'status_keuangan' => 'bermasalah',
+                        'catatan_sistem'  => 'Sistem: Nasabah telah gagal bayar ' . $pinjaman->gagal_bayar_count . ' kali pada Pinjaman PNJ-' . str_pad($pinjaman->id, 5, '0', STR_PAD_LEFT)
+                    ]);
+                }
+            }
+        });
+
+        return redirect()->route('admin.pinjaman.show', $id)
+            ->with('success', 'Berhasil mencatat gagal bayar. Total gagal bayar saat ini: ' . ($pinjaman->gagal_bayar_count + 1) . ' kali.');
     }
 }

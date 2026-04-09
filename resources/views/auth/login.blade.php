@@ -4,699 +4,194 @@
 
 @section('content')
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap');
 
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-        --crimson:      #B91C1C;
-        --crimson-dark: #7F1D1D;
-        --crimson-mid:  #DC2626;
-        --crimson-glow: rgba(185, 28, 28, 0.22);
-        --gold:         #D4A847;
-        --gold-light:   #F5D77E;
-        --bg-dark:      #0D0605;
-        --bg-card:      rgba(255,255,255,0.04);
-        --surface:      #FAFAF9;
-        --white:        #FFFFFF;
-        --border-dim:   rgba(255,255,255,0.08);
-        --border-gold:  rgba(212,168,71,0.35);
-        --text-on-dark: rgba(255,255,255,0.88);
-        --text-muted:   rgba(255,255,255,0.42);
-        --text-dark:    #18120F;
-        --text-mid:     #6B5C54;
-        --font-body:    'Sora', sans-serif;
-        --font-display: 'Cormorant Garamond', serif;
+        --violet-500:   #8B5CF6;
+        --violet-600:   #7C3AED;
+        --fuchsia-500:  #D946EF;
+        --cyan-400:     #22D3EE;
+        
+        --bg-card:      rgba(255, 255, 255, 0.7);
+        --bg-body:      #F8FAFC;
+        --border:       rgba(255, 255, 255, 0.6);
+        
+        --text-main:    #0F172A;
+        --text-muted:   #64748B;
+        --text-dim:     #94A3B8;
+        
+        --font-body:    'DM Sans', sans-serif;
+        --font-display: 'Outfit', sans-serif;
     }
 
     html, body {
-        height: 100%;
-        width: 100%;
+        height: 100%; width: 100%;
         overflow: hidden;
-        background: var(--bg-dark);
+        background: var(--bg-body);
         font-family: var(--font-body);
+        color: var(--text-main);
+    }
+
+    /* ── DYNAMIC MESH BACKGROUND ── */
+    .mesh-bg {
+        position: fixed; inset: 0; z-index: -2;
+        background: #F8FAFC; overflow: hidden;
+    }
+    .mesh-blob {
+        position: absolute; filter: blur(70px); opacity: 0.5;
+        border-radius: 50%; animation: move-blob infinite alternate ease-in-out;
+    }
+    .blob-1 { width: 500px; height: 500px; background: rgba(217, 70, 239, 0.4); top: -10%; left: -5%; animation-duration: 20s; }
+    .blob-2 { width: 600px; height: 600px; background: rgba(34, 211, 238, 0.35); bottom: -15%; right: -5%; animation-duration: 25s; }
+    .blob-3 { width: 400px; height: 400px; background: rgba(139, 92, 246, 0.4); top: 40%; left: 60%; animation-duration: 28s; }
+
+    @keyframes move-blob {
+        0%   { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(-40px, 40px) scale(1.1); }
+    }
+
+    .glass-overlay {
+        position: fixed; inset: 0; z-index: -1;
+        background-image: radial-gradient(circle, rgba(0,0,0,0.03) 1.5px, transparent 1.5px);
+        background-size: 30px 30px; pointer-events: none;
     }
 
     /* ── FULL SCREEN LAYOUT ── */
     .login-root {
-        position: fixed;
-        inset: 0;
-        display: grid;
-        grid-template-columns: 1fr 500px;
-        overflow: hidden;
+        position: fixed; inset: 0; display: grid; grid-template-columns: 1.2fr 1fr;
+        z-index: 10;
     }
 
-    /* ════════════════════════════
-       LEFT — cinematic dark panel
-    ════════════════════════════ */
+    /* ════ LEFT PANEL ════ */
     .panel-left {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        padding: 60px 64px;
-        overflow: hidden;
-        background: var(--bg-dark);
+        position: relative; padding: 60px; display: flex; flex-direction: column; justify-content: center;
     }
 
-    /* Layered atmosphere */
-    .panel-left::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background:
-            radial-gradient(ellipse 70% 50% at 20% 20%, rgba(185,28,28,0.3) 0%, transparent 60%),
-            radial-gradient(ellipse 55% 65% at 80% 90%, rgba(127,29,29,0.22) 0%, transparent 55%),
-            radial-gradient(ellipse 40% 40% at 60% 40%, rgba(212,168,71,0.06) 0%, transparent 50%);
-    }
-
-    /* Fine noise texture overlay */
-    .panel-left::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-        background-size: 200px 200px;
-        pointer-events: none;
-        z-index: 0;
-    }
-
-    /* ── Decorative circles ── */
-    .deco-ring {
-        position: absolute;
-        border-radius: 50%;
-        border: 1px solid rgba(185,28,28,0.15);
-        pointer-events: none;
-        z-index: 1;
-    }
-    .deco-ring-1 {
-        width: 460px; height: 460px;
-        top: 50%; right: -200px;
-        transform: translateY(-50%);
-        animation: slow-spin 60s linear infinite;
-    }
-    .deco-ring-2 {
-        width: 320px; height: 320px;
-        top: 50%; right: -130px;
-        transform: translateY(-50%);
-        border-style: dashed;
-        border-color: rgba(212,168,71,0.1);
-        animation: slow-spin 40s linear infinite reverse;
-    }
-    .deco-ring-3 {
-        width: 180px; height: 180px;
-        top: 50%; right: -58px;
-        transform: translateY(-50%);
-        border-color: rgba(185,28,28,0.2);
-    }
-
-    /* Corner diamond */
-    .deco-diamond {
-        position: absolute;
-        top: 52px; right: 52px;
-        width: 10px; height: 10px;
-        background: var(--gold);
-        transform: rotate(45deg);
-        opacity: 0.7;
-        z-index: 2;
-    }
-
-    @keyframes slow-spin {
-        to { transform: translateY(-50%) rotate(360deg); }
-    }
-
-    /* ── Left Content ── */
-    .left-content { position: relative; z-index: 3; }
-
-    .l-eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 24px;
-    }
-
-    .l-eyebrow-line {
-        width: 32px; height: 1px;
-        background: linear-gradient(90deg, var(--gold), transparent);
-    }
-
-    .l-eyebrow-text {
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--gold);
-    }
-
+    .l-eyebrow { font-weight: 700; letter-spacing: 0.1em; color: var(--violet-600); text-transform: uppercase; font-size: 13px; margin-bottom: 24px; }
     .l-heading {
-        font-family: var(--font-display);
-        font-size: clamp(36px, 3.8vw, 60px);
-        color: var(--white);
-        line-height: 1.12;
-        margin-bottom: 20px;
-        font-weight: 600;
+        font-family: var(--font-display); font-size: clamp(40px, 4vw, 64px); font-weight: 800; line-height: 1.1; margin-bottom: 20px;
+        color: var(--text-main); letter-spacing: -0.03em;
     }
-
-    .l-heading em {
-        font-style: italic;
-        font-weight: 500;
-        color: #F5D77E;
+    .l-heading span {
+        background: linear-gradient(135deg, var(--violet-600), var(--fuchsia-500));
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
+    .l-desc { font-size: 16px; color: var(--text-muted); max-width: 450px; line-height: 1.7; margin-bottom: 40px; }
+    
+    .l-stats { display: flex; gap: 30px; }
+    .l-stat-num { font-family: var(--font-display); font-size: 32px; font-weight: 800; color: var(--violet-600); line-height: 1; }
+    .l-stat-num span { color: var(--fuchsia-500); }
+    .l-stat-lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-top: 4px; }
 
-    .l-desc {
-        font-size: 14px;
-        color: var(--text-muted);
-        line-height: 1.85;
-        max-width: 360px;
-        margin-bottom: 52px;
-        font-weight: 300;
-    }
-
-    /* Stats row */
-    .l-stats {
-        display: flex;
-        gap: 0;
-        border: 1px solid rgba(255,255,255,0.07);
-        border-radius: 14px;
-        overflow: hidden;
-        backdrop-filter: blur(10px);
-        background: rgba(255,255,255,0.03);
-        max-width: 380px;
-    }
-
-    .l-stat {
-        flex: 1;
-        padding: 18px 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        position: relative;
-    }
-
-    .l-stat + .l-stat::before {
-        content: '';
-        position: absolute;
-        left: 0; top: 20%; bottom: 20%;
-        width: 1px;
-        background: rgba(255,255,255,0.07);
-    }
-
-    .l-stat-num {
-        font-family: var(--font-display);
-        font-size: 28px;
-        font-weight: 600;
-        color: var(--gold-light);
-        line-height: 1;
-    }
-
-    .l-stat-lbl {
-        font-size: 10px;
-        font-weight: 500;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--text-muted);
-    }
-
-    /* ════════════════════════════
-       RIGHT — glassy form panel
-    ════════════════════════════ */
+    /* ════ RIGHT FORM PANEL ════ */
     .panel-right {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--surface);
-        overflow-y: auto;
-        overflow-x: hidden;
-    }
-
-    /* Crimson edge glow */
-    .panel-right::before {
-        content: '';
-        position: absolute;
-        left: 0; top: 15%; bottom: 15%;
-        width: 1px;
-        background: linear-gradient(to bottom, transparent, var(--crimson-mid), transparent);
-        opacity: 0.5;
-    }
-
-    /* Top bar */
-    .panel-right::after {
-        content: '';
-        position: absolute;
-        top: 0; left: 0; right: 0;
-        height: 2px;
-        background: linear-gradient(90deg,
-            transparent 0%,
-            var(--crimson) 30%,
-            var(--gold) 60%,
-            var(--crimson) 80%,
-            transparent 100%
-        );
+        display: flex; align-items: center; justify-content: center; padding: 40px;
     }
 
     .form-wrapper {
-        width: 100%;
-        max-width: 380px;
-        padding: 48px 32px;
+        width: 100%; max-width: 440px;
+        background: var(--bg-card); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+        border: 1px solid var(--border); border-radius: 32px; padding: 48px;
+        box-shadow: 0 20px 40px rgba(139, 92, 246, 0.1);
         animation: fade-up 0.6s cubic-bezier(.22,1,.36,1) both;
     }
 
-    @keyframes fade-up {
-        from { opacity: 0; transform: translateY(28px); }
-        to   { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fade-up { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
 
     /* ── Logo ── */
-    .logo-block {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 44px;
+    .logo-block { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; justify-content: center; }
+    .logo-icon {
+        width: 44px; height: 44px; background: linear-gradient(135deg, var(--violet-500), var(--cyan-400));
+        border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px;
+        box-shadow: 0 4px 15px rgba(34, 211, 238, 0.4);
     }
-
-    .logo-gem {
-        position: relative;
-        width: 48px; height: 48px;
-        flex-shrink: 0;
-    }
-
-    .logo-gem-inner {
-        width: 48px; height: 48px;
-        background: var(--crimson);
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        font-size: 19px;
-        position: relative;
-        box-shadow: 0 8px 24px rgba(185,28,28,0.38), 0 2px 6px rgba(185,28,28,0.2);
-    }
-
-    /* Gold corner accent on logo */
-    .logo-gem-inner::after {
-        content: '';
-        position: absolute;
-        top: -3px; right: -3px;
-        width: 8px; height: 8px;
-        border-radius: 50%;
-        background: var(--gold);
-        border: 2px solid var(--surface);
-    }
-
-    .logo-text-block { display: flex; flex-direction: column; }
-
-    .logo-name {
-        font-family: var(--font-display);
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--text-dark);
-        letter-spacing: 0.03em;
-        line-height: 1.1;
-    }
-
-    .logo-name span { color: var(--crimson); }
-
-    .logo-tagline {
-        font-size: 10px;
-        font-weight: 500;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--text-mid);
-        margin-top: 3px;
-    }
+    .logo-name { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+    .logo-name span { color: var(--violet-600); }
 
     /* ── Greeting ── */
-    .greeting-heading {
-        font-family: var(--font-display);
-        font-size: 30px;
-        font-weight: 600;
-        color: var(--text-dark);
-        line-height: 1.15;
-        margin-bottom: 6px;
-    }
-
-    .greeting-sub {
-        font-size: 13px;
-        color: var(--text-mid);
-        margin-bottom: 36px;
-        font-weight: 400;
-    }
+    .greeting-heading { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--text-main); margin-bottom: 8px; text-align: center; }
+    .greeting-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 32px; text-align: center; }
 
     /* ── Alerts ── */
     .f-alert {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 16px;
-        border-radius: 10px;
-        font-size: 13.5px;
-        margin-bottom: 24px;
-        animation: fade-up 0.35s ease both;
-        border-left: 3px solid;
+        display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px;
+        font-size: 13.5px; margin-bottom: 24px; border-left: 4px solid;
     }
+    .f-alert-success { background: rgba(34, 197, 94, 0.1); border-color: #22C55E; color: #166534; }
+    .f-alert-danger { background: rgba(239, 68, 68, 0.1); border-color: #EF4444; color: #991B1B; }
 
-    .f-alert-success {
-        background: #F0FDF4;
-        border-color: #22C55E;
-        color: #15803D;
-    }
-
-    .f-alert-danger {
-        background: #FEF2F2;
-        border-color: var(--crimson);
-        color: var(--crimson-dark);
-    }
-
-    .f-alert i { font-size: 14px; flex-shrink: 0; }
-
-    /* ── Floating-label Fields ── */
-    .field { margin-bottom: 20px; }
-
-    .field-float {
-        position: relative;
-    }
-
-    .field-float label {
-        position: absolute;
-        left: 44px;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 14px;
-        color: #AAA;
-        pointer-events: none;
-        transition: all 0.22s cubic-bezier(.4,0,.2,1);
-        background: transparent;
-        font-weight: 400;
-        white-space: nowrap;
-    }
-
-    .field-float input:focus ~ label,
-    .field-float input:not(:placeholder-shown) ~ label {
-        top: 0;
-        left: 36px;
-        transform: translateY(-50%);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
-        color: var(--crimson);
-        background: var(--surface);
-        padding: 0 6px;
-    }
-
-    .field-icon {
-        position: absolute;
-        left: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #C5BAB7;
-        font-size: 13.5px;
-        pointer-events: none;
-        transition: color 0.2s;
-        z-index: 1;
-    }
-
-    .field-float input:focus ~ .field-icon-after,
-    .field-float:focus-within .field-icon {
-        color: var(--crimson);
-    }
-
+    /* ── Fields ── */
+    .field { margin-bottom: 20px; position: relative; }
+    .field-icon { position: absolute; left: 16px; top: 16px; color: var(--text-dim); font-size: 16px; transition: color 0.3s; }
+    
     .field-input {
-        width: 100%;
-        padding: 16px 44px 16px 44px;
-        background: #FFFFFF;
-        border: 1.5px solid #E8E3E1;
-        border-radius: 11px;
-        color: var(--text-dark);
-        font-family: var(--font-body);
-        font-size: 14.5px;
-        font-weight: 400;
-        outline: none;
-        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        width: 100%; padding: 14px 16px 14px 44px;
+        background: rgba(255,255,255,0.8); border: 2px solid transparent; border-radius: 14px;
+        font-family: var(--font-body); font-size: 14px; color: var(--text-main);
+        outline: none; transition: all 0.3s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.02);
     }
+    .field-input::placeholder { color: var(--text-dim); }
+    .field-input:focus { border-color: var(--violet-500); background: #fff; box-shadow: 0 4px 12px rgba(139, 92, 246, 0.1); }
+    .field-input:focus + .field-icon { color: var(--violet-500); }
+    .field-input.is-invalid { border-color: #EF4444; background: #FEF2F2; }
 
-    .field-input::placeholder { color: transparent; }
-
-    .field-input:focus {
-        border-color: var(--crimson);
-        box-shadow: 0 0 0 4px rgba(185,28,28,0.08);
-        background: #FFFFFF;
-    }
-
-    .field-input.is-invalid {
-        border-color: rgba(185,28,28,0.55);
-        background: #FEF2F2;
-    }
-
-    /* toggle pw icon */
     .btn-pw-toggle {
-        position: absolute;
-        right: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: none;
-        border: none;
-        cursor: pointer;
-        color: #C5BAB7;
-        font-size: 13px;
-        padding: 4px 6px;
-        transition: color 0.2s;
-        z-index: 2;
+        position: absolute; right: 16px; top: 16px; background: none; border: none;
+        color: var(--text-dim); cursor: pointer; transition: color 0.2s;
     }
+    .btn-pw-toggle:hover { color: var(--violet-500); }
 
-    .btn-pw-toggle:hover { color: var(--crimson); }
-
-    .field-error {
-        font-size: 12px;
-        color: var(--crimson);
-        margin-top: 7px;
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        padding-left: 2px;
-    }
+    .field-error { font-size: 12px; color: #EF4444; margin-top: 6px; padding-left: 4px; }
 
     /* ── Remember Me ── */
-    .form-options {
-        display: flex;
-        align-items: center;
-        margin-bottom: 28px;
-    }
-
-    .check-wrap {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        cursor: pointer;
-        user-select: none;
-    }
-
-    .check-wrap input[type="checkbox"] {
-        appearance: none;
-        -webkit-appearance: none;
-        width: 18px; height: 18px;
-        border: 1.5px solid #D6CECC;
-        border-radius: 5px;
-        background: #fff;
-        cursor: pointer;
-        position: relative;
-        transition: all 0.18s ease;
-        flex-shrink: 0;
-    }
-
-    .check-wrap input[type="checkbox"]:checked {
-        background: var(--crimson);
-        border-color: var(--crimson);
-    }
-
-    .check-wrap input[type="checkbox"]:checked::after {
-        content: '';
-        position: absolute;
-        left: 4.5px; top: 2px;
-        width: 5px; height: 9px;
-        border: 2px solid #fff;
-        border-top: none; border-left: none;
-        transform: rotate(44deg);
-    }
-
-    .check-wrap span {
-        font-size: 13px;
-        color: var(--text-mid);
-        font-weight: 400;
-    }
+    .form-options { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .check-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; font-size: 13.5px; color: var(--text-muted); }
+    .check-wrap input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; border-radius: 4px; border: 2px solid var(--text-dim); }
 
     /* ── Submit ── */
     .btn-submit {
-        width: 100%;
-        padding: 15px 20px;
-        background: var(--crimson);
-        color: #fff;
-        border: none;
-        border-radius: 11px;
-        font-family: var(--font-body);
-        font-size: 13.5px;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        transition: background 0.2s, transform 0.18s, box-shadow 0.2s;
-        box-shadow: 0 6px 24px rgba(185,28,28,0.32);
-        position: relative;
-        overflow: hidden;
+        width: 100%; padding: 16px; border-radius: 14px; border: none;
+        background: linear-gradient(135deg, var(--violet-500), var(--fuchsia-500)); background-size: 200% 100%;
+        color: #fff; font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: 0.05em;
+        cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+        transition: all 0.3s ease; box-shadow: 0 6px 20px rgba(217, 70, 239, 0.3);
     }
-
-    .btn-submit-shimmer {
-        position: absolute;
-        top: 0; left: -120%;
-        width: 60%; height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
-        transform: skewX(-20deg);
-        transition: left 0.5s ease;
-    }
-
-    .btn-submit:hover .btn-submit-shimmer { left: 160%; }
-
-    .btn-submit:hover {
-        background: var(--crimson-mid);
-        transform: translateY(-2px);
-        box-shadow: 0 10px 32px rgba(185,28,28,0.42);
-    }
-
-    .btn-submit:active {
-        transform: translateY(0);
-        box-shadow: 0 4px 14px rgba(185,28,28,0.26);
-    }
+    .btn-submit:hover { background-position: 100% 0; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(217, 70, 239, 0.4); }
 
     /* ── Footer ── */
-    .form-footer-wrap {
-        margin-top: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-    }
+    .form-footer { text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 24px; }
+    .form-footer a { color: var(--violet-600); font-weight: 600; transition: color 0.2s; }
+    .form-footer a:hover { color: var(--fuchsia-500); }
 
-    .footer-divider-line {
-        flex: 1;
-        height: 1px;
-        background: #EDE8E6;
-    }
-
-    .footer-or {
-        font-size: 11px;
-        color: #C5BAB7;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-    }
-
-    .form-footer {
-        text-align: center;
-        font-size: 13px;
-        color: var(--text-mid);
-        margin-top: 18px;
-    }
-
-    .form-footer a {
-        color: var(--crimson);
-        text-decoration: none;
-        font-weight: 600;
-        transition: opacity 0.2s;
-    }
-
-    .form-footer a:hover { text-decoration: underline; opacity: 0.85; }
-
-    /* ── Live indicator ── */
-    .live-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(185,28,28,0.08);
-        border: 1px solid rgba(185,28,28,0.18);
-        color: var(--crimson-dark);
-        font-size: 10.5px;
-        font-weight: 600;
-        letter-spacing: 0.09em;
-        text-transform: uppercase;
-        padding: 5px 12px;
-        border-radius: 100px;
-        margin-bottom: 20px;
-    }
-
-    .live-dot {
-        width: 6px; height: 6px;
-        border-radius: 50%;
-        background: var(--crimson-mid);
-        animation: pulse-dot 2s ease-in-out infinite;
-    }
-
-    @keyframes pulse-dot {
-        0%,100% { opacity: 1; transform: scale(1); }
-        50%      { opacity: 0.3; transform: scale(0.75); }
-    }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 960px) {
-        .login-root {
-            grid-template-columns: 1fr;
-        }
-        .panel-left { display: none; }
-        .panel-right {
-            min-height: 100vh;
-            overflow-y: auto;
-        }
-        html, body { overflow: auto; }
-    }
-
-    @media (max-width: 480px) {
-        .form-wrapper { padding: 36px 24px; }
-        .greeting-heading { font-size: 26px; }
-    }
+    @media (max-width: 960px) { .login-root { grid-template-columns: 1fr; } .panel-left { display: none; } .panel-right { min-height: 100vh; overflow-y: auto; } html, body { overflow: auto; } }
+    @media (max-width: 480px) { .form-wrapper { padding: 40px 24px; border-radius: 20px; } }
 </style>
 
-<div class="login-root">
+<!-- DYNAMIC BACKGROUND -->
+<div class="mesh-bg">
+    <div class="mesh-blob blob-1"></div>
+    <div class="mesh-blob blob-2"></div>
+    <div class="mesh-blob blob-3"></div>
+</div>
+<div class="glass-overlay"></div>
 
+<div class="login-root">
     {{-- ════ LEFT PANEL ════ --}}
     <div class="panel-left">
-        <div class="deco-ring deco-ring-1"></div>
-        <div class="deco-ring deco-ring-2"></div>
-        <div class="deco-ring deco-ring-3"></div>
-        <div class="deco-diamond"></div>
-
-        <div class="left-content">
-            <div class="l-eyebrow">
-                <div class="l-eyebrow-line"></div>
-                <span class="l-eyebrow-text">Koperasi Digital</span>
+        <div class="l-eyebrow">Akses Portal Koperasi</div>
+        <h1 class="l-heading">Selamat datang di<br><span>Masa Depan</span> Finansial.</h1>
+        <p class="l-desc">Masuk ke dalam dashboard mutakhir kami untuk memantau simpanan, mengajukan pinjaman, dan melacak pergerakan aset Anda secara live dan transparan.</p>
+        
+        <div class="l-stats">
+            <div>
+                <div class="l-stat-num">50<span>K+</span></div>
+                <div class="l-stat-lbl">Nasabah Aktif</div>
             </div>
-
-            <h1 class="l-heading">
-                Kelola <em>Keuangan</em><br>
-                Lebih Cerdas &amp;<br>
-                Transparan
-            </h1>
-
-            <p class="l-desc">
-                Platform koperasi modern yang menghadirkan kemudahan transaksi simpan pinjam, laporan real-time, dan manajemen anggota dalam satu ekosistem terpadu.
-            </p>
-
-            <div class="l-stats">
-                <div class="l-stat">
-                    <div class="l-stat-num">3.2K+</div>
-                    <div class="l-stat-lbl">Anggota Aktif</div>
-                </div>
-                <div class="l-stat">
-                    <div class="l-stat-num">99.9%</div>
-                    <div class="l-stat-lbl">Uptime</div>
-                </div>
-                <div class="l-stat">
-                    <div class="l-stat-num">12 Thn</div>
-                    <div class="l-stat-lbl">Beroperasi</div>
-                </div>
+            <div>
+                <div class="l-stat-num">100<span>%</span></div>
+                <div class="l-stat-lbl">Aman & Terenkripsi</div>
             </div>
         </div>
     </div>
@@ -704,130 +199,53 @@
     {{-- ════ RIGHT FORM PANEL ════ --}}
     <div class="panel-right">
         <div class="form-wrapper">
-
-            {{-- Logo --}}
             <div class="logo-block">
-                <div class="logo-gem">
-                    <div class="logo-gem-inner">
-                        <i class="fas fa-gem"></i>
-                    </div>
-                </div>
-                <div class="logo-text-block">
-                    <div class="logo-name">TIGA <span>BERLIAN</span></div>
-                    <div class="logo-tagline">Portal Anggota</div>
-                </div>
+                <div class="logo-icon"><i class="fas fa-gem"></i></div>
+                <div class="logo-name">TIGA <span>BERLIAN</span></div>
             </div>
 
-            {{-- Live status --}}
-            <div class="live-pill">
-                <span class="live-dot"></span>
-                Sistem Aktif
-            </div>
+            <h2 class="greeting-heading">Masuk Akun</h2>
+            <p class="greeting-sub">Silakan masukkan kredensial Anda di bawah.</p>
 
-            <h2 class="greeting-heading">Selamat Datang</h2>
-            <p class="greeting-sub">Masuk ke akun Anda untuk melanjutkan.</p>
-
-            {{-- Alerts --}}
             @if(session('success'))
-                <div class="f-alert f-alert-success">
-                    <i class="fas fa-circle-check"></i>
-                    <span>{{ session('success') }}</span>
-                </div>
+                <div class="f-alert f-alert-success"><i class="fas fa-circle-check"></i><span>{{ session('success') }}</span></div>
             @endif
-
             @if(session('error'))
-                <div class="f-alert f-alert-danger">
-                    <i class="fas fa-triangle-exclamation"></i>
-                    <span>{{ session('error') }}</span>
-                </div>
+                <div class="f-alert f-alert-danger"><i class="fas fa-triangle-exclamation"></i><span>{{ session('error') }}</span></div>
             @endif
 
-            {{-- Form --}}
-            <form method="POST" action="{{ route('login') }}" autocomplete="on">
+            <form method="POST" action="{{ route('login') }}">
                 @csrf
-
-                {{-- Username / Email - floating label --}}
                 <div class="field">
-                    <div class="field-float">
-                        <i class="fas fa-user field-icon"></i>
-                        <input
-                            type="text"
-                            id="login"
-                            name="login"
-                            class="field-input @error('login') is-invalid @enderror"
-                            value="{{ old('login') }}"
-                            placeholder=" "
-                            required
-                            autofocus
-                            autocomplete="username">
-                        <label for="login">Username atau Email</label>
-                    </div>
-                    @error('login')
-                        <div class="field-error">
-                            <i class="fas fa-circle-exclamation"></i> {{ $message }}
-                        </div>
-                    @enderror
+                    <input type="text" id="login" name="login" class="field-input @error('login') is-invalid @enderror" value="{{ old('login') }}" placeholder="Username atau Email" required autofocus>
+                    <i class="fas fa-user field-icon"></i>
+                    @error('login')<div class="field-error"><i class="fas fa-circle-exclamation"></i> {{ $message }}</div>@enderror
                 </div>
 
-                {{-- Password - floating label + toggle --}}
                 <div class="field">
-                    <div class="field-float">
-                        <i class="fas fa-lock field-icon"></i>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            class="field-input @error('password') is-invalid @enderror"
-                            placeholder=" "
-                            required
-                            autocomplete="current-password">
-                        <label for="password">Password</label>
-                        <button type="button" class="btn-pw-toggle" id="pw-toggle" aria-label="Toggle password">
-                            <i class="fas fa-eye" id="pw-icon"></i>
-                        </button>
-                    </div>
-                    @error('password')
-                        <div class="field-error">
-                            <i class="fas fa-circle-exclamation"></i> {{ $message }}
-                        </div>
-                    @enderror
+                    <input type="password" id="password" name="password" class="field-input @error('password') is-invalid @enderror" placeholder="Password" required>
+                    <i class="fas fa-lock field-icon"></i>
+                    <button type="button" class="btn-pw-toggle" id="pw-toggle"><i class="fas fa-eye" id="pw-icon"></i></button>
+                    @error('password')<div class="field-error"><i class="fas fa-circle-exclamation"></i> {{ $message }}</div>@enderror
                 </div>
 
-                {{-- Remember --}}
                 <div class="form-options">
                     <label class="check-wrap">
                         <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
-                        <span>Ingat saya di perangkat ini</span>
+                        <span>Ingat saya secara lokal</span>
                     </label>
+                    <a href="{{ route('password.request') }}" style="color: var(--violet-600); font-size: 13.5px; font-weight: 600; text-decoration: none; transition: color 0.2s;">Lupa Password?</a>
                 </div>
 
-                {{-- Submit --}}
-                <button type="submit" class="btn-submit">
-                    <span class="btn-submit-shimmer"></span>
-                    <i class="fas fa-right-to-bracket"></i>
-                    Masuk Sekarang
-                </button>
+                <button type="submit" class="btn-submit">Akses Dashboard</button>
             </form>
 
-            {{-- Register link --}}
-            <div class="form-footer-wrap">
-                <div class="footer-divider-line"></div>
-                <span class="footer-or">Atau</span>
-                <div class="footer-divider-line"></div>
-            </div>
-
-            <p class="form-footer">
-                Belum punya akun?
-                <a href="{{ route('register') }}">Daftar sebagai anggota &rarr;</a>
-            </p>
-
+            <p class="form-footer">Baru di Tiga Berlian? <a href="{{ route('register') }}">Buat Akun Anda</a></p>
         </div>
     </div>
-
 </div>
 
 <script>
-    // Password toggle
     const toggle = document.getElementById('pw-toggle');
     const pwInput = document.getElementById('password');
     const pwIcon = document.getElementById('pw-icon');
@@ -838,13 +256,11 @@
         pwIcon.className = isText ? 'fas fa-eye' : 'fas fa-eye-slash';
     });
 
-    // Auto-dismiss alerts
     setTimeout(() => {
         document.querySelectorAll('.f-alert').forEach(el => {
-            el.style.transition = 'opacity 0.45s, transform 0.45s';
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(-8px)';
-            setTimeout(() => el.remove(), 450);
+            el.style.transition = 'opacity 0.4s, transform 0.4s';
+            el.style.opacity = '0'; el.style.transform = 'translateY(-10px)';
+            setTimeout(() => el.remove(), 400);
         });
     }, 5000);
 </script>

@@ -2,394 +2,371 @@
 
 @section('title', 'Detail Pinjaman - Admin')
 
+@section('styles')
+<style>
+    /* Premium aesthetics */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        backdrop-filter: blur(10px);
+        overflow: hidden;
+    }
+    .modern-header {
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+    .icon-box {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.9rem;
+    }
+    .icon-box.primary { background: var(--purple-pale); color: var(--purple-primary); }
+    .icon-box.success { background: #E8F8ED; color: #27AE60; }
+    .icon-box.warning { background: #FEF5E7; color: #E67E22; }
+    .icon-box.danger  { background: var(--red-pale); color: var(--red-primary); }
+    
+    .badge-modern {
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        font-size: 0.75rem;
+    }
+</style>
+@endsection
+
 @section('content')
-<div class="container-fluid px-4">
+<div class="container-fluid px-4 py-4">
 
     {{-- ── Page Header ── --}}
-    <div class="d-flex align-items-center justify-content-between mb-4 pt-2">
+    <div class="d-flex align-items-center justify-content-between mb-4">
         <div class="d-flex align-items-center gap-3">
-            <div class="page-header-icon">
-                <i class="fas fa-file-invoice"></i>
+            <div class="icon-box primary" style="width:45px;height:45px;font-size:1.2rem;">
+                <i class="fas fa-file-invoice-dollar"></i>
             </div>
             <div>
-                <h2 class="mb-0">Detail Pinjaman</h2>
+                <h2 class="mb-0" style="font-family: 'Outfit', sans-serif; font-weight:700;">Detail Pinjaman</h2>
                 <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-0" style="font-size:0.75rem;">
-                        <li class="breadcrumb-item">
-                            <a href="{{ route('admin.dashboard') }}" style="color:var(--red-primary); text-decoration:none;">Dashboard</a>
-                        </li>
-                        <li class="breadcrumb-item">
-                            <a href="{{ route('admin.pinjaman.index') }}" style="color:var(--red-primary); text-decoration:none;">Pinjaman</a>
-                        </li>
-                        <li class="breadcrumb-item active" style="color:var(--text-muted);">Detail</li>
+                    <ol class="breadcrumb mb-0" style="font-size:0.8rem; font-weight:500;">
+                        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" style="color:var(--purple-primary); text-decoration:none;">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('admin.pinjaman.index') }}" style="color:var(--purple-primary); text-decoration:none;">Pinjaman</a></li>
+                        <li class="breadcrumb-item active text-muted">Detail PNJ-{{ str_pad($pinjaman->id, 5, '0', STR_PAD_LEFT) }}</li>
                     </ol>
                 </nav>
             </div>
         </div>
-        <a href="{{ route('admin.pinjaman.index') }}" class="btn btn-secondary btn-sm d-flex align-items-center gap-2">
-            <i class="fas fa-arrow-left" style="font-size:0.75rem;"></i> Kembali
+        <a href="{{ route('admin.pinjaman.index') }}" class="btn btn-light shadow-sm" style="border-radius:10px; font-weight:600;">
+            <i class="fas fa-arrow-left me-2"></i> Kembali
         </a>
     </div>
 
-    {{-- Divider --}}
-    <div style="height:2px; background:linear-gradient(90deg,var(--red-primary),rgba(192,57,43,0.15),transparent); margin-bottom:2rem; border-radius:2px;"></div>
+    {{-- Flash messages & Status --}}
+    @if(session('success'))
+        <div class="alert alert-success border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center gap-3" style="background:#EEF9F2; color:#1E7C3A;">
+            <i class="fas fa-check-circle" style="font-size:1.2rem;"></i>
+            <div style="font-weight:500;">{{ session('success') }}</div>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center gap-3" style="background:var(--red-pale); color:var(--red-primary);">
+            <i class="fas fa-exclamation-triangle" style="font-size:1.2rem;"></i>
+            <div style="font-weight:500;">{{ session('error') }}</div>
+        </div>
+    @endif
 
     {{-- ── Status Banner ── --}}
     @if($pinjaman->status == 'menunggu')
-        <div class="d-flex align-items-center gap-3 mb-4 p-3 rounded-3" style="background:#FFF8E6; border:1px solid #F6D860; border-left:4px solid #E67E22;">
-            <i class="fas fa-clock" style="color:#E67E22; font-size:1.1rem;"></i>
-            <span style="font-weight:600; color:#7A5500;">Menunggu Verifikasi Admin</span>
+        <div class="glass-card mb-4 p-3 d-flex align-items-center gap-3" style="border-left:5px solid #E67E22; background: linear-gradient(90deg, #FFF8E6, #ffffff);">
+            <div class="icon-box warning shadow-sm"><i class="fas fa-clock"></i></div>
+            <div>
+                <div style="font-weight:700; color:#7A5500;">Menunggu Verifikasi Admin</div>
+                <div style="font-size:0.8rem; color:#A07100;">Silakan periksa dan tentukan bunga pinjaman untuk menyetujui.</div>
+            </div>
         </div>
     @elseif($pinjaman->status == 'disetujui')
-        <div class="d-flex align-items-center gap-3 mb-4 p-3 rounded-3" style="background:#EEF9F2; border:1px solid #A3D9B1; border-left:4px solid #27AE60;">
-            <i class="fas fa-check-circle" style="color:#27AE60; font-size:1.1rem;"></i>
-            <span style="font-weight:600; color:#1E7C3A;">Pinjaman Disetujui — Bunga {{ $pinjaman->bunga_persen }}%</span>
+        <div class="glass-card mb-4 p-3 d-flex flex-wrap align-items-center justify-content-between gap-3" style="border-left:5px solid #27AE60; background: linear-gradient(90deg, #EEF9F2, #ffffff);">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon-box success shadow-sm"><i class="fas fa-check-circle"></i></div>
+                <div>
+                    <div style="font-weight:700; color:#1E7C3A;">Pinjaman Aktif (Disetujui)</div>
+                    <div style="font-size:0.8rem; color:#27AE60;">Bunga dikunci pada {{ $pinjaman->bunga_persen }}%</div>
+                </div>
+            </div>
+            
+            @if($pinjaman->gagal_bayar_count > 0)
+            <div class="bg-white px-3 py-1 rounded-3 shadow-sm border border-danger d-flex align-items-center gap-2">
+                <i class="fas fa-exclamation-circle text-danger"></i>
+                <div style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">
+                    Pelanggaran Gagal Bayar: <span class="text-danger fs-6">{{ $pinjaman->gagal_bayar_count }} Kali</span>
+                </div>
+            </div>
+            @endif
         </div>
     @elseif($pinjaman->status == 'ditolak')
-        <div class="d-flex align-items-start gap-3 mb-4 p-3 rounded-3" style="background:var(--red-pale); border:1px solid #F1948A; border-left:4px solid var(--red-primary);">
-            <i class="fas fa-times-circle" style="color:var(--red-primary); font-size:1.1rem; margin-top:2px;"></i>
+        <div class="glass-card mb-4 p-3 d-flex align-items-start gap-3" style="border-left:5px solid var(--red-primary); background: linear-gradient(90deg, var(--red-pale), #ffffff);">
+            <div class="icon-box danger shadow-sm"><i class="fas fa-times"></i></div>
             <div>
-                <div style="font-weight:600; color:var(--red-deep);">Pinjaman Ditolak</div>
+                <div style="font-weight:700; color:var(--red-deep);">Pinjaman Ditolak</div>
                 @if($pinjaman->catatan_admin)
-                    <div style="font-size:0.82rem; color:var(--red-deep); opacity:0.8; margin-top:3px;">{{ $pinjaman->catatan_admin }}</div>
+                    <div style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;"><strong>Catatan:</strong> {{ $pinjaman->catatan_admin }}</div>
                 @endif
             </div>
         </div>
     @else
-        <div class="d-flex align-items-center gap-3 mb-4 p-3 rounded-3" style="background:#EBF5FB; border:1px solid #AED6F1; border-left:4px solid #2E86C1;">
-            <i class="fas fa-check-double" style="color:#2E86C1; font-size:1.1rem;"></i>
-            <span style="font-weight:600; color:#1A5276;">Pinjaman Lunas</span>
+        <div class="glass-card mb-4 p-3 d-flex align-items-center gap-3" style="border-left:5px solid #2E86C1; background: linear-gradient(90deg, #EBF5FB, #ffffff);">
+            <div class="icon-box shadow-sm" style="background:#D6EAF8; color:#2E86C1;"><i class="fas fa-check-double"></i></div>
+            <div>
+                <div style="font-weight:700; color:#1A5276;">Pinjaman Lunas</div>
+                <div style="font-size:0.8rem; color:#2E86C1;">Seluruh kewajiban angsuran telah dibayarkan penuh.</div>
+            </div>
         </div>
     @endif
 
-    <div class="row g-3 mb-4">
-
+    <div class="row g-4 mb-4">
         {{-- ── Info Pinjaman ── --}}
-        <div class="col-md-6">
-            <div class="card h-100" style="border-top:3px solid var(--red-primary);">
-                <div class="card-header d-flex align-items-center gap-2">
-                    <div style="width:28px;height:28px;border-radius:6px;background:var(--red-pale);display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-info-circle" style="color:var(--red-primary);font-size:0.78rem;"></i>
-                    </div>
-                    Informasi Pinjaman
+        <div class="col-lg-6">
+            <div class="glass-card h-100">
+                <div class="modern-header p-3 d-flex align-items-center gap-2">
+                    <div class="icon-box primary"><i class="fas fa-user-circle"></i></div>
+                    <span style="font-weight:700; font-family:'Outfit', sans-serif;">Informasi Pemohon</span>
                 </div>
-                <div class="card-body p-0">
-                    <table class="table table-borderless mb-0">
-                        <tbody>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;width:45%;">No. Pengajuan</td>
-                                <td style="font-weight:700;padding:0.8rem 1.25rem;">PNJ-{{ str_pad($pinjaman->id, 5, '0', STR_PAD_LEFT) }}</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Anggota</td>
-                                <td style="font-weight:600;padding:0.8rem 1.25rem;">{{ $pinjaman->anggota->user->name ?? '-' }}</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Tanggal Pengajuan</td>
-                                <td style="padding:0.8rem 1.25rem;">{{ $pinjaman->tanggal_pengajuan->format('d F Y') }}</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Jumlah Pinjaman</td>
-                                <td style="font-weight:700;color:var(--red-primary);font-size:1.05rem;padding:0.8rem 1.25rem;">
-                                    Rp {{ number_format($pinjaman->jumlah, 0, ',', '.') }}
-                                </td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Jenis Pinjaman</td>
-                                <td style="padding:0.8rem 1.25rem;">
-                                    <span class="badge bg-primary">{{ ucfirst($pinjaman->jenis_pinjaman) }}</span>
-                                </td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Lama Angsuran</td>
-                                <td style="padding:0.8rem 1.25rem;">
-                                    {{ $pinjaman->lama_angsuran ? $pinjaman->lama_angsuran . ' Bulan' : '—' }}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Bunga</td>
-                                <td style="padding:0.8rem 1.25rem;">
-                                    @if($pinjaman->bunga_persen)
-                                        <span class="badge bg-warning">{{ $pinjaman->bunga_persen }}%</span>
-                                    @else
-                                        <span style="font-size:0.8rem;color:var(--text-muted);font-style:italic;">Belum diset</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="p-4">
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                        <span class="text-muted" style="font-weight:500; font-size:0.85rem;">Nasabah</span>
+                        <span style="font-weight:700; color:var(--text);">{{ $pinjaman->anggota->user->name ?? '-' }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                        <span class="text-muted" style="font-weight:500; font-size:0.85rem;">Tanggal Pengajuan</span>
+                        <span style="font-weight:600;">{{ $pinjaman->tanggal_pengajuan->format('d F Y') }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                        <span class="text-muted" style="font-weight:500; font-size:0.85rem;">Jumlah Pengajuan</span>
+                        <span style="font-weight:800; color:var(--purple-primary); font-size:1.1rem;">Rp {{ number_format($pinjaman->jumlah, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                        <span class="text-muted" style="font-weight:500; font-size:0.85rem;">Model Pinjaman</span>
+                        <span class="badge-modern text-white" style="background:var(--purple-deep);">{{ ucfirst($pinjaman->jenis_pinjaman) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted" style="font-weight:500; font-size:0.85rem;">Durasi</span>
+                        <span style="font-weight:600;">{{ $pinjaman->lama_angsuran ? $pinjaman->lama_angsuran . ' Bln' : '—' }}</span>
+                    </div>
                 </div>
             </div>
         </div>
 
         {{-- ── Perhitungan / Form Verifikasi ── --}}
-        <div class="col-md-6">
-
-            {{-- Jika masih menunggu: tampilkan form verifikasi --}}
+        <div class="col-lg-6">
             @if($pinjaman->status == 'menunggu')
-            <div class="card h-100" style="border-top:3px solid #E67E22;">
-                <div class="card-header d-flex align-items-center gap-2">
-                    <div style="width:28px;height:28px;border-radius:6px;background:#FEF5E7;display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-gavel" style="color:#E67E22;font-size:0.78rem;"></i>
-                    </div>
-                    Verifikasi Pinjaman
+            <div class="glass-card h-100">
+                <div class="modern-header p-3 d-flex align-items-center gap-2">
+                    <div class="icon-box warning"><i class="fas fa-gavel"></i></div>
+                    <span style="font-weight:700; font-family:'Outfit', sans-serif;">Verifikasi Sistem</span>
                 </div>
-                <div class="card-body p-4">
+                <div class="p-4">
                     <form method="POST" action="{{ route('admin.pinjaman.verifikasi', $pinjaman->id) }}">
                         @csrf
-                        
-                        {{-- Bunga --}}
                         <div class="mb-3">
-                            <label class="form-label">Bunga Pinjaman (%)</label>
-                            <div style="position:relative;">
+                            <label class="form-label" style="font-size:0.85rem; font-weight:600;">Tetapkan Bunga (%) <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-lg shadow-sm">
                                 <input type="number" name="bunga_persen" id="bunga_persen"
-                                       class="form-control @error('bunga_persen') is-invalid @enderror"
-                                       value="{{ old('bunga_persen') }}"
-                                       min="0" step="0.01"
-                                       placeholder="Contoh: 3"
-                                       oninput="hitungPreview()">
-                                <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.8rem;">%</span>
-                            </div>
-                            @error('bunga_persen')
-                                <div style="font-size:0.78rem;color:var(--red-primary);margin-top:4px;">{{ $message }}</div>
-                            @enderror
-                            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">
-                                Wajib diisi saat menyetujui. Kosongkan jika menolak.
+                                       class="form-control" style="font-weight:600;"
+                                       value="{{ old('bunga_persen', 3) }}" min="0" step="0.01" oninput="hitungPreview()">
+                                <span class="input-group-text bg-white border-start-0 text-muted">%</span>
                             </div>
                         </div>
 
                         {{-- Preview Kalkulasi --}}
-                        <div id="previewBox" style="display:none; background:var(--red-pale); border:1px solid rgba(192,57,43,0.15); border-radius:10px; padding:14px; margin-bottom:16px;">
-                            <div style="font-size:0.68rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--red-primary);margin-bottom:10px;">
-                                <i class="fas fa-calculator me-1"></i> Preview Kalkulasi
+                        <div id="previewBox" class="p-3 bg-light rounded-3 mb-4 border shadow-sm">
+                            <div class="d-flex justify-content-between mb-2 pb-1 border-bottom">
+                                <span class="text-muted" style="font-size:0.8rem;">Pokok Pinjaman</span>
+                                <span style="font-weight:700;">Rp {{ number_format($pinjaman->jumlah, 0, ',', '.') }}</span>
                             </div>
-                            <div class="d-flex justify-content-between" style="font-size:0.82rem;padding:4px 0;border-bottom:1px solid rgba(192,57,43,0.1);">
-                                <span style="color:var(--text-secondary);">Pokok</span>
-                                <span style="font-weight:600;">Rp {{ number_format($pinjaman->jumlah, 0, ',', '.') }}</span>
+                            <div class="d-flex justify-content-between mb-2 pb-1 border-bottom">
+                                <span class="text-muted" style="font-size:0.8rem;">Estimasi Bunga</span>
+                                <span style="font-weight:700; color:#E67E22;" id="prev_bunga">—</span>
                             </div>
-                            <div class="d-flex justify-content-between" style="font-size:0.82rem;padding:4px 0;border-bottom:1px solid rgba(192,57,43,0.1);">
-                                <span style="color:var(--text-secondary);">Total Bunga</span>
-                                <span style="font-weight:600;" id="prev_bunga">—</span>
+                            <div class="d-flex justify-content-between mb-2 pb-1 border-bottom">
+                                <span class="text-muted" style="font-size:0.8rem;">Total Kewajiban</span>
+                                <span style="font-weight:800; color:var(--purple-primary);" id="prev_total">—</span>
                             </div>
-                            <div class="d-flex justify-content-between" style="font-size:0.82rem;padding:4px 0;border-bottom:1px solid rgba(192,57,43,0.1);">
-                                <span style="color:var(--text-secondary);">Total Bayar</span>
-                                <span style="font-weight:700;color:var(--red-primary);" id="prev_total">—</span>
-                            </div>
-                            <div class="d-flex justify-content-between" style="font-size:0.82rem;padding:4px 0;" id="rowAngsuran">
-                                <span style="color:var(--text-secondary);">Angsuran/Bulan</span>
-                                <span style="font-weight:700;color:var(--red-primary);" id="prev_angsuran">—</span>
+                            <div class="d-flex justify-content-between" id="rowAngsuran">
+                                <span class="text-muted" style="font-size:0.8rem;">Angsuran/Bulan</span>
+                                <span style="font-weight:800; color:var(--purple-deep);" id="prev_angsuran">—</span>
                             </div>
                         </div>
 
-                        {{-- Catatan --}}
-                        <div class="mb-4">
-                            <label class="form-label">Catatan Admin <span style="color:var(--text-muted);font-weight:400;">(opsional)</span></label>
-                            <textarea name="catatan_admin" class="form-control" rows="2"
-                                      placeholder="Alasan penolakan atau catatan lainnya...">{{ old('catatan_admin') }}</textarea>
-                        </div>
-
-                        {{-- Buttons --}}
-                        <div class="d-grid gap-2">
-                            <button type="submit" name="status" value="disetujui"
-                                    class="btn btn-primary d-flex align-items-center justify-content-center gap-2">
-                                <i class="fas fa-check-circle"></i> Setujui Pinjaman
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="status" value="disetujui" class="btn btn-success flex-fill shadow-sm" style="border-radius:10px; font-weight:600;">
+                                <i class="fas fa-check-circle me-1"></i> Setujui
                             </button>
-                            <button type="submit" name="status" value="ditolak"
-                                    class="btn btn-danger d-flex align-items-center justify-content-center gap-2"
+                            <button type="button" class="btn btn-danger flex-fill shadow-sm" style="border-radius:10px; font-weight:600;" 
+                                    data-bs-toggle="collapse" data-bs-target="#tolakSection">
+                                <i class="fas fa-times-circle me-1"></i> Tolak
+                            </button>
+                        </div>
+                        
+                        <div class="collapse mt-3" id="tolakSection">
+                            <div class="form-group mb-2">
+                                <textarea name="catatan_admin" class="form-control" rows="2" placeholder="Alasan penolakan..."></textarea>
+                            </div>
+                            <button type="submit" name="status" value="ditolak" class="btn btn-outline-danger w-100" style="border-radius:10px;"
                                     onclick="document.getElementById('bunga_persen').removeAttribute('required')">
-                                <i class="fas fa-times-circle"></i> Tolak Pinjaman
+                                Konfirmasi Penolakan
                             </button>
                         </div>
                     </form>
                 </div>
             </div>
 
-            {{-- Jika sudah disetujui: tampilkan perhitungan --}}
-            @elseif($pinjaman->status == 'disetujui')
-            <div class="card h-100" style="border-top:3px solid #27AE60;">
-                <div class="card-header d-flex align-items-center gap-2">
-                    <div style="width:28px;height:28px;border-radius:6px;background:#E8F8ED;display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-calculator" style="color:#27AE60;font-size:0.78rem;"></i>
-                    </div>
-                    Perhitungan Pinjaman
+            @elseif($pinjaman->status == 'disetujui' || $pinjaman->status == 'lunas')
+            <div class="glass-card h-100">
+                <div class="modern-header p-3 d-flex align-items-center gap-2">
+                    <div class="icon-box success"><i class="fas fa-wallet"></i></div>
+                    <span style="font-weight:700; font-family:'Outfit', sans-serif;">Rincian Kalkulasi Tetap</span>
                 </div>
-                <div class="card-body p-0">
-                    <table class="table table-borderless mb-0">
-                        <tbody>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;width:50%;">Potongan Admin (8%)</td>
-                                <td style="font-weight:600;color:#E67E22;padding:0.8rem 1.25rem;">- Rp {{ number_format($pinjaman->jumlah * 0.08, 0, ',', '.') }}</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Dana Diterima</td>
-                                <td style="font-weight:700;color:#27AE60;padding:0.8rem 1.25rem;">Rp {{ number_format($pinjaman->jumlah * 0.92, 0, ',', '.') }}</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Total Bunga</td>
-                                <td style="font-weight:600;padding:0.8rem 1.25rem;">Rp {{ number_format($pinjaman->total_bayar - $pinjaman->jumlah, 0, ',', '.') }}</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Total Wajib Bayar</td>
-                                <td style="font-weight:700;color:var(--red-primary);font-size:1.05rem;padding:0.8rem 1.25rem;">Rp {{ number_format($pinjaman->total_bayar, 0, ',', '.') }}</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Angsuran / Bulan</td>
-                                <td style="font-weight:700;color:var(--red-primary);padding:0.8rem 1.25rem;">Rp {{ number_format($pinjaman->angsuran_per_bulan, 0, ',', '.') }}</td>
-                            </tr>
-                            <tr style="border-bottom:1px solid var(--neutral-200);">
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Total Terbayar</td>
-                                <td style="font-weight:600;color:#27AE60;padding:0.8rem 1.25rem;">Rp {{ number_format($pinjaman->total_terbayar, 0, ',', '.') }}</td>
-                            </tr>
-                            <tr>
-                                <td style="font-size:0.8rem;color:var(--text-muted);padding:0.8rem 1.25rem;">Sisa Pinjaman</td>
-                                <td style="font-weight:700;color:var(--red-primary);padding:0.8rem 1.25rem;">Rp {{ number_format($pinjaman->sisa_pinjaman, 0, ',', '.') }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="p-4">
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                        <span class="text-muted" style="font-weight:500; font-size:0.85rem;">Pencairan Diterima (Potong 8%)</span>
+                        <span style="font-weight:700; color:#27AE60;">Rp {{ number_format($pinjaman->jumlah * 0.92, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                        <span class="text-muted" style="font-weight:500; font-size:0.85rem;">Total Mutlak Pinjaman (Pokok + Bunga)</span>
+                        <span style="font-weight:800; color:var(--purple-primary); font-size:1.1rem;">Rp {{ number_format($pinjaman->total_bayar, 0, ',', '.') }}</span>
+                    </div>
+                    @if($pinjaman->jenis_pinjaman == 'bulanan')
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                        <span class="text-muted" style="font-weight:500; font-size:0.85rem;">Tagihan per Bulan</span>
+                        <span style="font-weight:700;">Rp {{ number_format($pinjaman->angsuran_per_bulan, 0, ',', '.') }}</span>
+                    </div>
+                    @endif
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                        <span class="text-muted" style="font-weight:500; font-size:0.85rem;">Sudah Dibayar</span>
+                        <span style="font-weight:700; color:#27AE60;">Rp {{ number_format($pinjaman->total_terbayar, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted" style="font-weight:500; font-size:0.85rem;">Tunggakan Sisa Pinjaman</span>
+                        <span style="font-weight:800; color:var(--red-primary); font-size:1.05rem;">Rp {{ number_format($pinjaman->sisa_pinjaman, 0, ',', '.') }}</span>
+                    </div>
                 </div>
             </div>
             @endif
         </div>
     </div>
 
-    {{-- ── Progress (jika disetujui) ── --}}
-    @if($pinjaman->status == 'disetujui' && $pinjaman->total_bayar)
-    @php
-        $pct = $pinjaman->total_bayar > 0 ? ($pinjaman->total_terbayar / $pinjaman->total_bayar) * 100 : 0;
-    @endphp
-    <div class="card mb-4" style="border-top:3px solid #2E86C1;">
-        <div class="card-header d-flex align-items-center gap-2">
-            <div style="width:28px;height:28px;border-radius:6px;background:#EBF5FB;display:flex;align-items:center;justify-content:center;">
-                <i class="fas fa-chart-line" style="color:#2E86C1;font-size:0.78rem;"></i>
-            </div>
-            Progress Pembayaran
-        </div>
-        <div class="card-body p-4">
-            <div class="d-flex justify-content-between mb-2">
-                <span style="font-size:0.8rem;color:var(--text-muted);">{{ $pinjaman->angsurans->count() }} / {{ $pinjaman->lama_angsuran ?? '?' }} angsuran</span>
-                <span style="font-weight:700;font-size:0.9rem;">{{ number_format($pct, 1) }}%</span>
-            </div>
-            <div style="height:10px;background:var(--neutral-200);border-radius:5px;overflow:hidden;margin-bottom:1.25rem;">
-                <div style="height:100%;width:{{ $pct }}%;background:linear-gradient(90deg,var(--red-primary),var(--red-light));border-radius:5px;"></div>
-            </div>
-            <div class="row g-3">
-                <div class="col-4">
-                    <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;">Terbayar</div>
-                    <div style="font-weight:700;color:#27AE60;font-size:0.95rem;">Rp {{ number_format($pinjaman->total_terbayar, 0, ',', '.') }}</div>
-                </div>
-                <div class="col-4">
-                    <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;">Sisa</div>
-                    <div style="font-weight:700;color:var(--red-primary);font-size:0.95rem;">Rp {{ number_format($pinjaman->sisa_pinjaman, 0, ',', '.') }}</div>
-                </div>
-                <div class="col-4">
-                    <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;">Total</div>
-                    <div style="font-weight:700;font-size:0.95rem;">Rp {{ number_format($pinjaman->total_bayar, 0, ',', '.') }}</div>
-                </div>
-            </div>
-        </div>
-    </div>
-    @endif
-
-    {{-- ── Form Input Angsuran (hanya jika disetujui) ── --}}
     @if($pinjaman->status == 'disetujui')
-    <div class="card mb-4" style="border-top:3px solid var(--red-primary);">
-        <div class="card-header d-flex align-items-center gap-2">
-            <div style="width:28px;height:28px;border-radius:6px;background:var(--red-pale);display:flex;align-items:center;justify-content:center;">
-                <i class="fas fa-plus-circle" style="color:var(--red-primary);font-size:0.78rem;"></i>
-            </div>
-            Input Pembayaran Angsuran
-        </div>
-        <div class="card-body p-4">
-            <form method="POST" action="{{ route('admin.pinjaman.angsuran', $pinjaman->id) }}">
-                @csrf
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Jumlah Bayar</label>
-                        <div style="position:relative;">
-                            <span style="position:absolute;left:0;top:0;bottom:0;width:48px;display:flex;align-items:center;justify-content:center;background:var(--neutral-100);border-right:1.5px solid var(--neutral-200);border-radius:7px 0 0 7px;font-size:0.8rem;font-weight:600;color:var(--text-secondary);">Rp</span>
-                            <input type="number" name="jumlah_bayar"
-                                   class="form-control @error('jumlah_bayar') is-invalid @enderror"
-                                   style="padding-left:60px;"
-                                   value="{{ old('jumlah_bayar', $pinjaman->angsuran_per_bulan) }}"
-                                   min="1" placeholder="Jumlah bayar">
-                        </div>
-                        @error('jumlah_bayar')
-                            <div style="font-size:0.78rem;color:var(--red-primary);margin-top:4px;">{{ $message }}</div>
-                        @enderror
-                        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">
-                            Sisa: <strong style="color:var(--red-primary);">Rp {{ number_format($pinjaman->sisa_pinjaman, 0, ',', '.') }}</strong>
-                        </div>
+    <div class="row g-4 mb-4">
+        {{-- Progress Pembayaran --}}
+        <div class="col-lg-6">
+            <div class="glass-card shadow-sm">
+                <div class="p-4 text-center">
+                    @php $pct = $pinjaman->total_bayar > 0 ? ($pinjaman->total_terbayar / $pinjaman->total_bayar) * 100 : 0; @endphp
+                    <div style="font-family:'Outfit', sans-serif; font-size:2rem; font-weight:800; color:var(--purple-primary); line-height:1;">
+                        {{ number_format($pct, 1) }}%
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Tanggal Bayar</label>
-                        <input type="date" name="tanggal_bayar"
-                               class="form-control @error('tanggal_bayar') is-invalid @enderror"
-                               value="{{ old('tanggal_bayar', date('Y-m-d')) }}">
-                        @error('tanggal_bayar')
-                            <div style="font-size:0.78rem;color:var(--red-primary);margin-top:4px;">{{ $message }}</div>
-                        @enderror
+                    <div class="text-muted mb-3" style="font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px;">Progress Pelunasan</div>
+                    <div class="progress" style="height:12px; border-radius:10px; background:var(--neutral-200);">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: {{ $pct }}%; background: linear-gradient(90deg, var(--purple-deep), var(--purple-primary));"></div>
                     </div>
-                    <div class="col-md-4 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
-                            <i class="fas fa-save"></i> Simpan Angsuran
-                        </button>
+                    <div class="d-flex justify-content-between mt-2" style="font-size:0.8rem; font-weight:600;">
+                        <span class="text-success"><i class="fas fa-check"></i> Rp {{ number_format($pinjaman->total_terbayar, 0, ',', '.') }}</span>
+                        <span class="text-danger"><i class="fas fa-hourglass-half"></i> Rp {{ number_format($pinjaman->sisa_pinjaman, 0, ',', '.') }}</span>
                     </div>
                 </div>
-            </form>
+            </div>
+        </div>
+
+        {{-- Panel Aksi Angsuran dan Gagal Bayar --}}
+        <div class="col-lg-6">
+            <div class="glass-card h-100">
+                <div class="modern-header p-3 d-flex align-items-center gap-2">
+                    <div class="icon-box primary"><i class="fas fa-cash-register"></i></div>
+                    <span style="font-weight:700; font-family:'Outfit', sans-serif;">Pencatatan Keuangan</span>
+                </div>
+                <div class="p-4">
+                    {{-- Form Setor Uang --}}
+                    <form method="POST" action="{{ route('admin.pinjaman.angsuran', $pinjaman->id) }}" class="mb-4">
+                        @csrf
+                        <div class="row g-2">
+                            <div class="col-md-5">
+                                <input type="number" name="jumlah_bayar" class="form-control form-control-sm" style="font-weight:600;" placeholder="Setoran (Rp)" value="{{ $pinjaman->angsuran_per_bulan ?? '' }}" step="any" required>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="date" name="tanggal_bayar" class="form-control form-control-sm" value="{{ date('Y-m-d') }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-primary btn-sm w-100" style="font-weight:600;">Setor <i class="fas fa-paper-plane"></i></button>
+                            </div>
+                        </div>
+                    </form>
+
+                    {{-- Fitur Catat Gagal Bayar --}}
+                    <div style="border-top:1px dashed var(--neutral-300);" class="pt-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block;">Nasabah menunggak jadwal / tidak stor kewajiban?</span>
+                                <small class="text-danger" style="font-size:0.7rem; font-weight:500;">
+                                    Max 2 pelanggaran sebelum status anggota diblacklist. (Saat ini: {{ $pinjaman->gagal_bayar_count }})
+                                </small>
+                            </div>
+                            <form action="{{ route('admin.pinjaman.gagal-bayar', $pinjaman->id) }}" method="POST" onsubmit="return confirm('Yakinkan bahwa nasabah melanggar janji bayar? Tindakan ini akan tercatat oleh sistem.')">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-danger btn-sm" style="border-radius:8px; font-weight:600; font-size:0.75rem;">
+                                    <i class="fas fa-exclamation-triangle"></i> Catat Mangkir
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     @endif
 
-    {{-- ── Riwayat Angsuran ── --}}
-    <div class="card" style="border-top:3px solid #27AE60;">
-        <div class="card-header d-flex align-items-center gap-2">
-            <div style="width:28px;height:28px;border-radius:6px;background:#E8F8ED;display:flex;align-items:center;justify-content:center;">
-                <i class="fas fa-history" style="color:#27AE60;font-size:0.78rem;"></i>
-            </div>
-            Riwayat Pembayaran Angsuran
+    {{-- ── Riwayat Pembayaran ── --}}
+    @if($pinjaman->status == 'disetujui' || $pinjaman->status == 'lunas')
+    <div class="glass-card shadow-sm mb-5">
+        <div class="modern-header p-3 d-flex align-items-center gap-2">
+            <div class="icon-box success"><i class="fas fa-history"></i></div>
+            <span style="font-weight:700; font-family:'Outfit', sans-serif;">Riwayat Laporan Keuangan Angsuran</span>
         </div>
-        <div class="card-body p-0">
+        <div class="p-0">
             @if($pinjaman->angsurans->isEmpty())
                 <div class="text-center py-5">
-                    <div style="width:52px;height:52px;border-radius:50%;background:var(--neutral-100);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
-                        <i class="fas fa-money-bill-wave" style="font-size:1.2rem;color:var(--neutral-400);"></i>
+                    <div style="width:60px;height:60px;border-radius:16px;background:var(--neutral-100);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+                        <i class="fas fa-folder-open text-muted" style="font-size:1.5rem;"></i>
                     </div>
-                    <p style="color:var(--text-muted);font-size:0.85rem;margin:0;">Belum ada pembayaran angsuran.</p>
+                    <p class="text-muted fw-bold mb-0">Belum ada riwayat pembayaran yang masuk.</p>
                 </div>
             @else
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead>
+                    <table class="table table-hover align-middle mb-0" style="font-size:0.85rem;">
+                        <thead style="background:var(--bg-2);">
                             <tr>
-                                <th class="px-4">No</th>
-                                <th>Tanggal Bayar</th>
-                                <th class="text-end">Jumlah Bayar</th>
-                                <th class="text-end px-4">Sisa Pinjaman</th>
+                                <th class="ps-4">No. Resi</th>
+                                <th>Rekam Tanggal</th>
+                                <th class="text-end">Tunai Disetor</th>
+                                <th class="text-end pe-4">Sisa Hutang</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($pinjaman->angsurans as $i => $angsuran)
                             <tr>
-                                <td class="px-4" style="color:var(--text-muted);font-size:0.8rem;">{{ $i + 1 }}</td>
-                                <td style="font-size:0.85rem;">{{ $angsuran->tanggal_bayar->format('d/m/Y') }}</td>
-                                <td class="text-end" style="font-weight:700;color:#27AE60;">
-                                    Rp {{ number_format($angsuran->jumlah_bayar, 0, ',', '.') }}
-                                </td>
-                                <td class="text-end px-4" style="font-weight:600;color:var(--red-primary);">
-                                    Rp {{ number_format($angsuran->sisa_pinjaman, 0, ',', '.') }}
-                                </td>
+                                <td class="ps-4 fw-bold text-muted">#RES-{{ str_pad($angsuran->id, 5, '0', STR_PAD_LEFT) }}</td>
+                                <td>{{ $angsuran->tanggal_bayar->format('d M Y') }}</td>
+                                <td class="text-end fw-bold text-success">Rp {{ number_format($angsuran->jumlah_bayar, 0, ',', '.') }}</td>
+                                <td class="text-end pe-4 fw-bold" style="color:var(--red-primary);">Rp {{ number_format($angsuran->sisa_pinjaman, 0, ',', '.') }}</td>
                             </tr>
                             @endforeach
                         </tbody>
-                        <tfoot>
-                            <tr style="background:var(--neutral-100);font-weight:700;">
-                                <td colspan="2" class="text-end px-4" style="font-size:0.82rem;color:var(--text-secondary);">Total:</td>
-                                <td class="text-end" style="color:#27AE60;">
-                                    Rp {{ number_format($pinjaman->angsurans->sum('jumlah_bayar'), 0, ',', '.') }}
-                                </td>
-                                <td class="text-end px-4" style="color:var(--red-primary);">
-                                    Rp {{ number_format($pinjaman->sisa_pinjaman, 0, ',', '.') }}
-                                </td>
+                        <tfoot style="background:#f8fafc;">
+                            <tr>
+                                <td colspan="2" class="text-end fw-bold text-muted">Akumulasi Total:</td>
+                                <td class="text-end fw-bold text-success fs-6">Rp {{ number_format($pinjaman->total_terbayar, 0, ',', '.') }}</td>
+                                <td></td>
                             </tr>
                         </tfoot>
                     </table>
@@ -397,44 +374,41 @@
             @endif
         </div>
     </div>
+    @endif
 
 </div>
 @endsection
 
 @section('scripts')
 <script>
-    const JUMLAH    = {{ $pinjaman->jumlah }};
-    const JENIS     = '{{ $pinjaman->jenis_pinjaman }}';
-    const LAMA      = {{ $pinjaman->lama_angsuran ?? 1 }};
+    const JUMLAH = {{ $pinjaman->jumlah ?? 0 }};
+    const JENIS = '{{ $pinjaman->jenis_pinjaman ?? "bulanan" }}';
+    const LAMA = {{ $pinjaman->lama_angsuran ?? 1 }};
 
     function rp(n) {
         return 'Rp ' + Math.round(n).toLocaleString('id-ID');
     }
 
     function hitungPreview() {
-        const bunga = parseFloat(document.getElementById('bunga_persen')?.value) || 0;
-        const box   = document.getElementById('previewBox');
-
-        if (bunga <= 0) { box.style.display = 'none'; return; }
-
-        box.style.display = 'block';
-
-        const totalBunga = JENIS === 'harian'
-            ? JUMLAH * (bunga / 100)
-            : JUMLAH * (bunga / 100) * LAMA;
-
-        const totalBayar  = JUMLAH + totalBunga;
-        const angsuran    = LAMA > 0 ? totalBayar / LAMA : null;
+        if(typeof JUMLAH === 'undefined') return;
+        const input = document.getElementById('bunga_persen');
+        if(!input) return;
+        
+        const bunga = parseFloat(input.value) || 0;
+        const totalBunga = JENIS === 'harian' ? JUMLAH * (bunga / 100) : JUMLAH * (bunga / 100) * LAMA;
+        const totalBayar = JUMLAH + totalBunga;
+        const angsuran = LAMA > 0 ? totalBayar / LAMA : null;
 
         document.getElementById('prev_bunga').textContent = rp(totalBunga);
         document.getElementById('prev_total').textContent = rp(totalBayar);
-
-        if (angsuran && JENIS === 'bulanan') {
+        
+        if (JENIS === 'bulanan') {
             document.getElementById('prev_angsuran').textContent = rp(angsuran);
             document.getElementById('rowAngsuran').style.display = 'flex';
         } else {
             document.getElementById('rowAngsuran').style.display = 'none';
         }
     }
+    document.addEventListener('DOMContentLoaded', hitungPreview);
 </script>
 @endsection

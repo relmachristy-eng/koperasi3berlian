@@ -65,6 +65,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/pinjaman/{id}', [AdminPinjamanController::class, 'show'])->name('pinjaman.show');
     Route::post('/pinjaman/{id}/verifikasi', [AdminPinjamanController::class, 'verifikasi'])->name('pinjaman.verifikasi');
     Route::post('/pinjaman/{id}/angsuran', [AdminPinjamanController::class, 'inputAngsuran'])->name('pinjaman.angsuran');
+    Route::post('/pinjaman/{id}/gagal-bayar', [AdminPinjamanController::class, 'tandaiGagalBayar'])->name('pinjaman.gagal-bayar');
 
     // SIMPANAN — route spesifik HARUS di atas {id}
     Route::get('/simpanan', [AdminSimpananController::class, 'index'])->name('simpanan.index');
