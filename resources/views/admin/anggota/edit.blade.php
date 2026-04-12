@@ -1,441 +1,411 @@
 @extends('layouts.master')
 
-@section('title', 'Perbaharui Data Anggota')
+@section('title', 'Edit Anggota — ' . $anggota->user->name)
 
 @section('styles')
 <style>
-    /* Styling khusus dashboard admin edit anggota selaras dengan tema baru */
-    .dashboard-header {
-        background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(217, 70, 239, 0.05));
-        border-radius: 20px;
-        padding: 2rem;
-        margin-bottom: 2rem;
-        border: 1px solid rgba(139, 92, 246, 0.2);
-        box-shadow: 0 10px 30px rgba(139, 92, 246, 0.05);
-    }
-    
+    body { font-family: 'Outfit', 'Inter', sans-serif; background-color: #F5F7FA; }
+
     .panel-card {
         border-radius: 20px;
-        border: 1px solid rgba(139, 92, 246, 0.15);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+        border: 1px solid rgba(139,92,246,0.15);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.02);
         overflow: hidden;
         background: white;
     }
     .panel-header {
-        background: rgba(139, 92, 246, 0.04);
-        border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+        background: rgba(139,92,246,0.04);
+        border-bottom: 1px solid rgba(139,92,246,0.1);
         padding: 1.25rem 1.5rem;
         font-weight: 700;
-        color: var(--purple-deep);
+        color: #1e293b;
     }
-
-    .preview-image {
-        width: 150px;
-        height: 150px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 4px solid var(--purple-pale);
-        box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
-        margin-bottom: 15px;
-        transition: transform 0.3s;
-    }
-    .preview-image:hover {
-        transform: scale(1.05);
-    }
-
-    .status-badge {
-        padding: 6px 15px;
-        border-radius: 20px;
-        font-weight: 600;
-        font-size: 0.75rem;
-        letter-spacing: 0.05em;
-    }
-
-    .nav-tabs {
-        border-bottom: 2px solid rgba(139, 92, 246, 0.1);
-    }
-    .nav-tabs .nav-link {
-        color: var(--text-muted);
-        font-weight: 600;
-        border: none;
-        padding: 12px 20px;
-        background: transparent;
-        transition: all 0.3s;
-        border-bottom: 2px solid transparent;
-        margin-bottom: -2px;
-    }
-    .nav-tabs .nav-link:hover {
-        color: var(--purple-primary);
-        border-color: transparent;
-    }
-    .nav-tabs .nav-link.active {
-        color: var(--purple-deep);
-        background: transparent;
-        border-color: transparent;
-        border-bottom: 2px solid var(--purple-primary);
-    }
-
-    .action-btn-custom {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        border-radius: 12px;
-        padding: 10px 15px;
-        font-weight: 600;
-        transition: all 0.2s;
-    }
-    
     .form-control, .form-select {
         border-radius: 10px;
-        border: 1px solid rgba(139, 92, 246, 0.2);
+        border: 1px solid rgba(139,92,246,0.2);
         padding: 0.7rem 1rem;
         font-size: 0.9rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
     }
     .form-control:focus, .form-select:focus {
-        border-color: var(--violet-500);
-        box-shadow: 0 0 0 0.25rem rgba(139, 92, 246, 0.25);
+        border-color: #8B5CF6;
+        box-shadow: 0 0 0 0.25rem rgba(139,92,246,0.15);
     }
+    .form-control.is-invalid, .form-select.is-invalid {
+        border-color: #dc3545;
+    }
+    .input-icon-wrap { position: relative; }
+    .input-icon-wrap .icon {
+        position: absolute;
+        top: 50%;
+        left: 14px;
+        transform: translateY(-50%);
+        color: #8B5CF6;
+        pointer-events: none;
+    }
+    .input-icon-wrap .form-control,
+    .input-icon-wrap .form-select { padding-left: 40px; }
+
+    .avatar-preview {
+        width: 110px; height: 110px;
+        border-radius: 16px;
+        object-fit: cover;
+        border: 3px solid rgba(139,92,246,0.25);
+        background: #f8f5ff;
+    }
+    .status-badge-aktif    { background:rgba(39,174,96,0.1);color:#1e7c3a;border:1px solid rgba(39,174,96,0.25); padding:4px 12px;border-radius:8px;font-size:0.8rem;font-weight:700; }
+    .status-badge-nonaktif { background:rgba(220,53,69,0.1);color:#dc3545;border:1px solid rgba(220,53,69,0.25); padding:4px 12px;border-radius:8px;font-size:0.8rem;font-weight:700; }
 </style>
 @endsection
 
 @section('content')
 <div class="container-fluid px-4 pt-3 pb-5">
 
-    <!-- Header -->
-    <div class="dashboard-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-        <div class="d-flex align-items-center gap-3">
-            <div style="width: 55px; height: 55px; border-radius: 16px; background: linear-gradient(135deg, var(--violet-500), var(--fuchsia-400)); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);">
-                <i class="fas fa-user-edit"></i>
-            </div>
-            <div>
-                <h2 class="mb-0" style="font-family: 'Outfit', sans-serif; font-weight: 800; color: var(--purple-deep);">Perbaharui Data Anggota</h2>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-0 mt-1" style="font-size: 0.85rem;">
-                        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" style="color: var(--violet-500); text-decoration: none;">Dashboard</a></li>
-                        <li class="breadcrumb-item"><a href="{{ route('admin.anggota.index') }}" style="color: var(--violet-500); text-decoration: none;">Anggota</a></li>
-                        <li class="breadcrumb-item active" style="color: var(--text-muted);">Edit Profil</li>
-                    </ol>
-                </nav>
-            </div>
+    {{-- ===== HEADER ===== --}}
+    <div class="d-flex align-items-center gap-3 mb-4"
+         style="background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(249,115,22,0.04));border-radius:16px;padding:1.5rem 2rem;border:1px solid rgba(245,158,11,0.2);">
+        <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#F97316);color:white;display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 6px 16px rgba(245,158,11,0.3);">
+            <i class="fas fa-user-edit"></i>
+        </div>
+        <div>
+            <h2 class="mb-0" style="font-family:'Outfit',sans-serif;font-weight:800;color:#1e293b;">Edit Anggota</h2>
+            <ol class="breadcrumb mb-0 mt-1" style="font-size:0.85rem;">
+                <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" style="color:#8B5CF6;text-decoration:none;">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('admin.anggota.index') }}" style="color:#8B5CF6;text-decoration:none;">Anggota</a></li>
+                <li class="breadcrumb-item active text-muted">{{ $anggota->user->name }}</li>
+            </ol>
+        </div>
+        <div class="ms-auto d-flex align-items-center gap-2">
+            @if($anggota->user->is_active)
+                <span class="status-badge-aktif"><i class="fas fa-check-circle me-1"></i>Aktif</span>
+            @else
+                <span class="status-badge-nonaktif"><i class="fas fa-ban me-1"></i>Nonaktif</span>
+            @endif
         </div>
     </div>
 
-    <div class="row g-4">
-        <div class="col-xl-3 col-lg-4">
-            <!-- Profile Card -->
-            <div class="card panel-card mb-4">
-                <div class="card-header panel-header bg-white d-flex align-items-center gap-2">
-                    <div style="width: 24px; height: 24px; border-radius: 6px; background: rgba(139, 92, 246, 0.1); color: var(--violet-500); display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">
-                        <i class="fas fa-id-card"></i>
+    {{-- Flash messages --}}
+    @if(session('success'))
+        <div class="alert alert-success border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center gap-2">
+            <i class="fas fa-check-circle"></i> {{ session('success') }}
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center gap-2">
+            <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('admin.anggota.update', $anggota->id) }}"
+          enctype="multipart/form-data" id="formEdit">
+        @csrf @method('PUT')
+
+        {{-- ===== SEKSI 1: AKUN ===== --}}
+        <div class="card panel-card mb-4">
+            <div class="card-header panel-header d-flex align-items-center gap-2">
+                <i class="fas fa-key" style="color:#8B5CF6;"></i> Data Akun Login
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Nama Lengkap <span class="text-danger">*</span></label>
+                        <div class="input-icon-wrap">
+                            <i class="icon fas fa-user"></i>
+                            <input type="text" name="name"
+                                   class="form-control @error('name') is-invalid @enderror"
+                                   value="{{ old('name', $anggota->user->name) }}" required>
+                        </div>
+                        @error('name') <span class="text-danger small">{{ $message }}</span> @enderror
                     </div>
-                    Profil Keanggotaan
-                </div>
-                <div class="card-body text-center p-4">
-                    <div class="mb-3 position-relative d-inline-block">
-                        @if($anggota->foto)
-                            <img src="{{ asset('storage/' . $anggota->foto) }}" alt="Foto Profil" class="preview-image" id="preview">
-                        @else
-                            <img src="https://ui-avatars.com/api/?name={{ urlencode($anggota->user->name) }}&background=8B5CF6&color=fff&size=150" alt="Preview" class="preview-image" id="preview">
-                        @endif
-                        
-                        <label for="foto" class="btn btn-sm position-absolute" style="bottom: 10px; right: 0; background: var(--violet-500); color: white; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(139, 92, 246, 0.4); cursor: pointer; border: 2px solid white;" title="Ganti Foto">
-                            <i class="fas fa-camera"></i>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Username <span class="text-danger">*</span></label>
+                        <div class="input-icon-wrap">
+                            <i class="icon fas fa-at"></i>
+                            <input type="text" name="username"
+                                   class="form-control @error('username') is-invalid @enderror"
+                                   value="{{ old('username', $anggota->user->username) }}" required>
+                        </div>
+                        @error('username') <span class="text-danger small">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+                        <div class="input-icon-wrap">
+                            <i class="icon fas fa-envelope"></i>
+                            <input type="email" name="email"
+                                   class="form-control @error('email') is-invalid @enderror"
+                                   value="{{ old('email', $anggota->user->email) }}" required>
+                        </div>
+                        @error('email') <span class="text-danger small">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">
+                            Password Baru
+                            <span class="text-muted fw-normal" style="font-size:0.8rem;">(opsional)</span>
                         </label>
-                        <input type="file" name="foto" id="foto" class="d-none" accept="image/*" form="editForm" onchange="previewImage(this)">
+                        <div class="input-icon-wrap">
+                            <i class="icon fas fa-lock"></i>
+                            <input type="password" name="password" id="password"
+                                   class="form-control @error('password') is-invalid @enderror"
+                                   placeholder="Kosongkan jika tidak diubah">
+                        </div>
+                        @error('password') <span class="text-danger small">{{ $message }}</span> @enderror
                     </div>
-                    
-                    <h5 style="font-family: 'Outfit', sans-serif; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">{{ $anggota->user->name }}</h5>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">{{ $anggota->nik }}</p>
 
-                    <div class="d-flex flex-column gap-2 text-start p-3" style="background: rgba(139, 92, 246, 0.03); border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.08);">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <small style="color: var(--text-muted); font-weight: 600;">ID Sistem</small>
-                            <span style="font-weight: 700; color: var(--violet-600); font-family: 'DM Sans', sans-serif;">AG-{{ str_pad($anggota->id, 5, '0', STR_PAD_LEFT) }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <small style="color: var(--text-muted); font-weight: 600;">TGL Gabung</small>
-                            <span style="font-weight: 600; color: var(--text-primary); font-size: 0.85rem;">{{ $anggota->tanggal_daftar->format('d M Y') }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center mt-1">
-                            <small style="color: var(--text-muted); font-weight: 600;">Status</small>
-                            @if($anggota->user->is_active ?? true)
-                                <span class="status-badge" style="background: rgba(16, 185, 129, 0.1); color: #059669; border: 1px solid rgba(16, 185, 129, 0.2);"><i class="fas fa-check-circle me-1"></i> Aktif</span>
-                            @else
-                                <span class="status-badge" style="background: rgba(239, 68, 68, 0.1); color: #DC2626; border: 1px solid rgba(239, 68, 68, 0.2);"><i class="fas fa-times-circle me-1"></i> Nonaktif</span>
-                            @endif
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Konfirmasi Password</label>
+                        <div class="input-icon-wrap">
+                            <i class="icon fas fa-lock"></i>
+                            <input type="password" name="password_confirmation"
+                                   class="form-control" placeholder="Ulangi password baru">
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- Quick Actions -->
-            <div class="card panel-card mb-4">
-                <div class="card-header panel-header bg-white d-flex align-items-center gap-2">
-                    <div style="width: 24px; height: 24px; border-radius: 6px; background: rgba(14, 165, 233, 0.1); color: #0284C7; display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">
-                        <i class="fas fa-bolt"></i>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Status Akun</label>
+                        <div class="d-flex gap-4 mt-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status"
+                                       id="statusAktif" value="1"
+                                       {{ old('status', $anggota->user->is_active ? '1' : '0') == '1' ? 'checked' : '' }}>
+                                <label class="form-check-label fw-semibold text-success" for="statusAktif">
+                                    <i class="fas fa-check-circle me-1"></i> Aktif
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status"
+                                       id="statusNonaktif" value="0"
+                                       {{ old('status', $anggota->user->is_active ? '1' : '0') == '0' ? 'checked' : '' }}>
+                                <label class="form-check-label fw-semibold text-danger" for="statusNonaktif">
+                                    <i class="fas fa-ban me-1"></i> Nonaktif
+                                </label>
+                            </div>
+                        </div>
                     </div>
-                    Tindakan Cepat
-                </div>
-                <div class="card-body p-3 d-flex flex-column gap-2">
-                    <a href="{{ route('admin.anggota.show', $anggota->id) }}" class="action-btn-custom" style="background: rgba(14, 165, 233, 0.1); color: #0284C7; border: 1px solid rgba(14, 165, 233, 0.2); text-decoration: none;">
-                        <i class="fas fa-eye"></i> Tinjau Catatan Anggota
-                    </a>
-                    <button type="button" class="action-btn-custom" style="background: rgba(245, 158, 11, 0.1); color: #D97706; border: 1px solid rgba(245, 158, 11, 0.2);" onclick="resetPassword()">
-                        <i class="fas fa-key"></i> Reset Kredensial Sandi
-                    </button>
-                    <button type="button" class="action-btn-custom" style="background: rgba(239, 68, 68, 0.1); color: #DC2626; border: 1px solid rgba(239, 68, 68, 0.2);" onclick="confirmDelete()">
-                        <i class="fas fa-trash-alt"></i> Hapus Akun & Data
-                    </button>
                 </div>
             </div>
         </div>
 
-        <div class="col-xl-9 col-lg-8">
-            <!-- Edit Form -->
-            <div class="card panel-card">
-                <div class="card-header panel-header d-flex align-items-center gap-2">
-                    <div style="width: 28px; height: 28px; border-radius: 8px; background: var(--violet-500); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; box-shadow: 0 4px 10px rgba(139, 92, 246, 0.4);">
-                        <i class="fas fa-edit"></i>
+        {{-- ===== SEKSI 2: DATA PRIBADI + FOTO ===== --}}
+        <div class="card panel-card mb-4">
+            <div class="card-header panel-header d-flex align-items-center gap-2">
+                <i class="fas fa-id-card" style="color:#8B5CF6;"></i> Data Pribadi
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div class="row g-4">
+
+                    {{-- Kolom kiri --}}
+                    <div class="col-md-8">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">NIK <span class="text-danger">*</span></label>
+                                <div class="input-icon-wrap">
+                                    <i class="icon fas fa-fingerprint"></i>
+                                    <input type="text" name="nik"
+                                           class="form-control @error('nik') is-invalid @enderror"
+                                           value="{{ old('nik', $anggota->nik) }}" maxlength="20" required>
+                                </div>
+                                @error('nik') <span class="text-danger small">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Jenis Kelamin</label>
+                                <div class="input-icon-wrap">
+                                    <i class="icon fas fa-venus-mars"></i>
+                                    <select name="jenis_kelamin" class="form-select @error('jenis_kelamin') is-invalid @enderror">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="L" {{ old('jenis_kelamin', $anggota->jenis_kelamin) == 'L' ? 'selected' : '' }}>Laki-laki</option>
+                                        <option value="P" {{ old('jenis_kelamin', $anggota->jenis_kelamin) == 'P' ? 'selected' : '' }}>Perempuan</option>
+                                    </select>
+                                </div>
+                                @error('jenis_kelamin') <span class="text-danger small">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Tempat Lahir</label>
+                                <div class="input-icon-wrap">
+                                    <i class="icon fas fa-map-pin"></i>
+                                    <input type="text" name="tempat_lahir"
+                                           class="form-control @error('tempat_lahir') is-invalid @enderror"
+                                           value="{{ old('tempat_lahir', $anggota->tempat_lahir) }}">
+                                </div>
+                                @error('tempat_lahir') <span class="text-danger small">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Tanggal Lahir</label>
+                                <div class="input-icon-wrap">
+                                    <i class="icon fas fa-calendar-alt"></i>
+                                    <input type="date" name="tanggal_lahir"
+                                           class="form-control @error('tanggal_lahir') is-invalid @enderror"
+                                           value="{{ old('tanggal_lahir', $anggota->tanggal_lahir?->format('Y-m-d')) }}">
+                                </div>
+                                @error('tanggal_lahir') <span class="text-danger small">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">No. HP <span class="text-danger">*</span></label>
+                                <div class="input-icon-wrap">
+                                    <i class="icon fas fa-phone"></i>
+                                    <input type="text" name="no_hp"
+                                           class="form-control @error('no_hp') is-invalid @enderror"
+                                           value="{{ old('no_hp', $anggota->no_hp) }}" maxlength="15" required>
+                                </div>
+                                @error('no_hp') <span class="text-danger small">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Pekerjaan Saat Ini</label>
+                                <div class="input-icon-wrap">
+                                    <i class="icon fas fa-briefcase"></i>
+                                    <input type="text" name="pekerjaan"
+                                           class="form-control @error('pekerjaan') is-invalid @enderror"
+                                           value="{{ old('pekerjaan', $anggota->pekerjaan) }}">
+                                </div>
+                                @error('pekerjaan') <span class="text-danger small">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Alamat Lengkap <span class="text-danger">*</span></label>
+                                <textarea name="alamat" rows="3"
+                                          class="form-control @error('alamat') is-invalid @enderror"
+                                          required>{{ old('alamat', $anggota->alamat) }}</textarea>
+                                @error('alamat') <span class="text-danger small">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
                     </div>
-                    Formulir Pembaruan
-                </div>
-                <div class="card-body p-4 p-md-5">
-                    <form method="POST" action="{{ route('admin.anggota.update', $anggota->id) }}" enctype="multipart/form-data" id="editForm">
-                        @csrf
-                        @method('PUT')
 
-                        <ul class="nav nav-tabs mb-4 px-2" id="myTab" role="tablist">
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link active" id="account-tab" data-bs-toggle="tab" data-bs-target="#account" type="button" role="tab">
-                                    <i class="fas fa-user-circle me-2"></i>Informasi Akun Utama
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal" type="button" role="tab">
-                                    <i class="fas fa-id-card me-2"></i>Biodata Pribadi
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab">
-                                    <i class="fas fa-shield-alt me-2"></i>Setelan Keamanan
-                                </button>
-                            </li>
-                        </ul>
-
-                        <div class="tab-content">
-                            <!-- Tab Informasi Akun -->
-                            <div class="tab-pane fade show active" id="account" role="tabpanel">
-                                <div class="row g-4">
-                                    <div class="col-md-6">
-                                        <label for="name" class="form-label">Nama Sesuai KTP <span class="text-danger">*</span></label>
-                                        <div class="position-relative">
-                                            <i class="fas fa-user position-absolute" style="top: 50%; left: 15px; transform: translateY(-50%); color: var(--violet-400);"></i>
-                                            <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" style="padding-left: 40px;" value="{{ old('name', $anggota->user->name) }}" required>
-                                        </div>
-                                        @error('name') <span class="text-danger small mt-1 d-block">{{ $message }}</span> @enderror
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label for="username" class="form-label">Username Bebas <span class="text-danger">*</span></label>
-                                        <div class="position-relative">
-                                            <i class="fas fa-at position-absolute" style="top: 50%; left: 15px; transform: translateY(-50%); color: var(--violet-400);"></i>
-                                            <input type="text" name="username" id="username" class="form-control @error('username') is-invalid @enderror" style="padding-left: 40px;" value="{{ old('username', $anggota->user->username) }}" required>
-                                        </div>
-                                        @error('username') <span class="text-danger small mt-1 d-block">{{ $message }}</span> @enderror
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label for="email" class="form-label">Alamat Email Aktif <span class="text-danger">*</span></label>
-                                        <div class="position-relative">
-                                            <i class="fas fa-envelope position-absolute" style="top: 50%; left: 15px; transform: translateY(-50%); color: var(--violet-400);"></i>
-                                            <input type="email" name="email" id="email" class="form-control @error('email') is-invalid @enderror" style="padding-left: 40px;" value="{{ old('email', $anggota->user->email) }}" required>
-                                        </div>
-                                        @error('email') <span class="text-danger small mt-1 d-block">{{ $message }}</span> @enderror
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label for="status" class="form-label">Otoritas Aktif Sistem Akun</label>
-                                        <select name="status" id="status" class="form-select">
-                                            <option value="1" {{ ($anggota->user->is_active ?? true) ? 'selected' : '' }}>🟢 Akun Diizinkan Akses (Aktif)</option>
-                                            <option value="0" {{ !($anggota->user->is_active ?? true) ? 'selected' : '' }}>🔴 Akses Diblokir (Nonaktif)</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Tab Data Pribadi -->
-                            <div class="tab-pane fade" id="personal" role="tabpanel">
-                                <div class="row g-4">
-                                    <div class="col-md-6">
-                                        <label for="nik" class="form-label">16-Digit NIK <span class="text-danger">*</span></label>
-                                        <div class="position-relative">
-                                            <i class="far fa-id-card position-absolute" style="top: 50%; left: 15px; transform: translateY(-50%); color: var(--violet-400);"></i>
-                                            <input type="text" name="nik" id="nik" class="form-control @error('nik') is-invalid @enderror" style="padding-left: 40px;" value="{{ old('nik', $anggota->nik) }}" maxlength="16" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
-                                        </div>
-                                        @error('nik') <span class="text-danger small mt-1 d-block">{{ $message }}</span> @enderror
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label for="no_hp" class="form-label">No. Telepon / WhatsApp <span class="text-danger">*</span></label>
-                                        <div class="position-relative">
-                                            <i class="fas fa-phone-alt position-absolute" style="top: 50%; left: 15px; transform: translateY(-50%); color: var(--violet-400);"></i>
-                                            <input type="text" name="no_hp" id="no_hp" class="form-control @error('no_hp') is-invalid @enderror" style="padding-left: 40px;" value="{{ old('no_hp', $anggota->no_hp) }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
-                                        </div>
-                                        @error('no_hp') <span class="text-danger small mt-1 d-block">{{ $message }}</span> @enderror
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <label for="tempat_lahir" class="form-label">Kota Kelahiran</label>
-                                        <input type="text" name="tempat_lahir" id="tempat_lahir" class="form-control" value="{{ old('tempat_lahir', $anggota->tempat_lahir ?? '') }}">
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <label for="tanggal_lahir" class="form-label">Tanggal Terlahir</label>
-                                        <input type="date" name="tanggal_lahir" id="tanggal_lahir" class="form-control" value="{{ old('tanggal_lahir', $anggota->tanggal_lahir ?? '') }}">
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <label for="jenis_kelamin" class="form-label">Jenis Kelamin</label>
-                                        <select name="jenis_kelamin" id="jenis_kelamin" class="form-select">
-                                            <option value="">-- Tentukan --</option>
-                                            <option value="L" {{ (old('jenis_kelamin', $anggota->jenis_kelamin ?? '') == 'L') ? 'selected' : '' }}>Laki-Laki (Pria)</option>
-                                            <option value="P" {{ (old('jenis_kelamin', $anggota->jenis_kelamin ?? '') == 'P') ? 'selected' : '' }}>Perempuan (Wanita)</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-md-12">
-                                        <label for="alamat" class="form-label">Alamat Domisili <span class="text-danger">*</span></label>
-                                        <div class="position-relative">
-                                            <textarea name="alamat" id="alamat" class="form-control @error('alamat') is-invalid @enderror" rows="3" style="padding-left: 40px;" required>{{ old('alamat', $anggota->alamat) }}</textarea>
-                                            <i class="fas fa-map-marker-alt position-absolute" style="top: 15px; left: 15px; color: var(--violet-400);"></i>
-                                        </div>
-                                        @error('alamat') <span class="text-danger small mt-1 d-block">{{ $message }}</span> @enderror
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label for="pekerjaan" class="form-label">Pekerjaan Profesi</label>
-                                        <input type="text" name="pekerjaan" id="pekerjaan" class="form-control" value="{{ old('pekerjaan', $anggota->pekerjaan ?? '') }}">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Tab Keamanan -->
-                            <div class="tab-pane fade" id="security" role="tabpanel">
-                                <div class="d-flex align-items-center gap-3 mb-4 p-3" style="background: rgba(14, 165, 233, 0.05); border: 1px solid rgba(14, 165, 233, 0.2); border-radius: 12px;">
-                                    <div style="background: #0EA5E9; color: white; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0;">
-                                        <i class="fas fa-info"></i>
-                                    </div>
-                                    <span style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 500;">
-                                        Kosongkan isian di bawah apabila Anda tidak berniat mengubah semboyan sandi (password) dari anggota yang bersangkutan.
-                                    </span>
-                                </div>
-
-                                <div class="row g-4">
-                                    <div class="col-md-6">
-                                        <label for="password" class="form-label">Semboyan Sandi Baru</label>
-                                        <div class="position-relative">
-                                            <i class="fas fa-lock position-absolute" style="top: 50%; left: 15px; transform: translateY(-50%); color: var(--violet-400);"></i>
-                                            <input type="password" name="password" id="password" class="form-control" style="padding-left: 40px;" placeholder="Min. 8 Karakter Kombinasi">
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label for="password_confirmation" class="form-label">Penegasan Sandi</label>
-                                        <div class="position-relative">
-                                            <i class="fas fa-shield-check position-absolute" style="top: 50%; left: 15px; transform: translateY(-50%); color: var(--violet-400);"></i>
-                                            <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" style="padding-left: 40px;" placeholder="Ketik ulang sandi...">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                    {{-- Kolom kanan: foto --}}
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Foto Anggota</label>
+                        <div class="d-flex flex-column align-items-center gap-3 mt-1">
+                            <img id="fotoPreview"
+                                 src="{{ $anggota->foto ? asset('storage/' . $anggota->foto) : asset('images/default-avatar.png') }}"
+                                 class="avatar-preview" alt="Foto Anggota">
+                            <label for="foto" class="btn btn-sm w-100"
+                                   style="background:rgba(139,92,246,0.1);color:#6D28D9;border:1px dashed rgba(139,92,246,0.4);border-radius:10px;font-weight:600;cursor:pointer;">
+                                <i class="fas fa-camera me-1"></i>
+                                {{ $anggota->foto ? 'Ganti Foto' : 'Pilih Foto' }}
+                            </label>
+                            <input type="file" name="foto" id="foto" accept="image/*" class="d-none"
+                                   onchange="previewFoto(this)">
+                            <small class="text-muted text-center">JPG/PNG, maks. 2MB</small>
                         </div>
-
-                        <div class="d-flex justify-content-between mt-5 pt-4" style="border-top: 1px solid rgba(139, 92, 246, 0.1);">
-                            <a href="{{ route('admin.anggota.index') }}" class="btn" style="background: rgba(100, 116, 139, 0.1); color: var(--text-muted); padding: 0.6rem 1.5rem; border-radius: 10px; font-weight: 600;">
-                                <i class="fas fa-arrow-left me-2"></i> Batalkan
-                            </a>
-                            <button type="submit" class="btn" style="background: linear-gradient(135deg, var(--violet-500), var(--fuchsia-500)); color: white; padding: 0.6rem 2rem; border-radius: 10px; font-weight: 600; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);">
-                                <i class="fas fa-save me-2"></i> Terapkan Pembaruan
-                            </button>
-                        </div>
-                    </form>
+                        @error('foto') <span class="text-danger small d-block text-center mt-1">{{ $message }}</span> @enderror
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+
+        {{-- ===== SEKSI 3: RESORT ===== --}}
+        <div class="card panel-card mb-4">
+            <div class="card-header panel-header d-flex align-items-center gap-2">
+                <i class="fas fa-map-marker-alt" style="color:#8B5CF6;"></i> Penempatan Resort
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div class="row g-4 align-items-start">
+                    <div class="col-md-6">
+                        <label for="resort_id" class="form-label fw-bold">
+                            Resort Koperasi <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-icon-wrap">
+                            <i class="icon fas fa-map-marker-alt"></i>
+                            <select name="resort_id" id="resort_id"
+                                    class="form-select @error('resort_id') is-invalid @enderror"
+                                    onchange="updateResortInfo(this)" required>
+                                <option value="">-- Pilih Resort Penempatan --</option>
+                                @foreach($resorts as $resort)
+                                    <option value="{{ $resort->id }}"
+                                            {{ old('resort_id', $anggota->resort_id) == $resort->id ? 'selected' : '' }}
+                                            data-wilayah="{{ $resort->wilayah }}"
+                                            data-kode="{{ $resort->kode_resort }}">
+                                        {{ $resort->nama_resort }} &mdash; {{ $resort->kode_resort }}
+                                        @if($resort->wilayah) ({{ $resort->wilayah }}) @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @error('resort_id')
+                            <span class="text-danger small">{{ $message }}</span>
+                        @enderror
+
+                        {{-- Resort sebelumnya jika nonaktif --}}
+                        @if($anggota->resort && !$anggota->resort->is_active)
+                        <div class="alert border-0 mt-2" style="background:rgba(245,158,11,0.08);border-radius:10px;border-left:3px solid #F59E0B !important;padding:0.6rem 1rem;">
+                            <small><i class="fas fa-exclamation-triangle text-warning me-1"></i>
+                            Resort sebelumnya (<strong>{{ $anggota->resort->nama_resort }}</strong>) sudah nonaktif. Silakan pilih resort aktif.</small>
+                        </div>
+                        @endif
+                    </div>
+
+                    <div class="col-md-6">
+                        <div id="resortInfoBox" style="display:none; margin-top:1.9rem;">
+                            <div class="d-flex align-items-center gap-3 p-3"
+                                 style="background:rgba(109,40,217,0.05);border:1px solid rgba(109,40,217,0.15);border-radius:12px;">
+                                <div style="width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#6D28D9,#8B5CF6);display:flex;align-items:center;justify-content:center;color:white;flex-shrink:0;">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div>
+                                    <div id="resortInfoNama" class="fw-bold" style="color:#1e293b;font-size:0.95rem;"></div>
+                                    <div style="font-size:0.78rem;color:#64748b;">
+                                        <span id="resortInfoKode" class="me-2" style="font-weight:700;color:#6D28D9;"></span>
+                                        <span id="resortInfoWilayah"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ===== TOMBOL ===== --}}
+        <div class="d-flex justify-content-between">
+            <a href="{{ route('admin.anggota.index') }}"
+               class="btn" style="background:rgba(100,116,139,0.1);color:#64748b;padding:0.75rem 1.75rem;border-radius:12px;font-weight:600;">
+                <i class="fas fa-arrow-left me-2"></i> Kembali
+            </a>
+            <button type="submit"
+                    class="btn" style="background:linear-gradient(135deg,#F59E0B,#F97316);color:white;padding:0.75rem 2.5rem;border-radius:12px;font-weight:600;box-shadow:0 4px 15px rgba(245,158,11,0.3);">
+                <i class="fas fa-save me-2"></i> Perbarui Data
+            </button>
+        </div>
+    </form>
 </div>
-
-<!-- Form Delete (hidden) -->
-<form id="deleteForm" method="POST" action="{{ route('admin.anggota.destroy', $anggota->id) }}" style="display: none;">
-    @csrf
-    @method('DELETE')
-</form>
-
-<!-- Form Reset Password (hidden) -->
-<form id="resetPasswordForm" method="POST" action="{{ route('admin.anggota.reset-password', $anggota->id) }}" style="display: none;">
-    @csrf
-    @method('PUT')
-</form>
 @endsection
 
 @section('scripts')
 <script>
-    // Preview image
-    function previewImage(input) {
+    function previewFoto(input) {
         if (input.files && input.files[0]) {
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById('preview').src = e.target.result;
-            }
+            const reader = new FileReader();
+            reader.onload = e => document.getElementById('fotoPreview').src = e.target.result;
             reader.readAsDataURL(input.files[0]);
         }
     }
 
-    // Reset password
-    function resetPassword() {
-        Swal.fire({
-            title: 'Reset Semboyan Sandi?',
-            html: "Anda akan mengubah kata sandi akses akun ini secara paksa menjadi:<br><br><div style='padding: 10px; background: rgba(139, 92, 246, 0.1); color: var(--violet-600); font-family: monospace; font-size: 1.2rem; font-weight: bold; border-radius: 8px;'>password123</div>",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#8B5CF6',
-            cancelButtonColor: '#94A3B8',
-            confirmButtonText: 'Setujui & Reset',
-            cancelButtonText: 'Batal Tindakan',
-            customClass: {
-                confirmButton: 'btn btn-primary px-4 py-2 mx-2',
-                cancelButton: 'btn btn-secondary px-4 py-2 mx-2'
-            },
-            buttonsStyling: false
-        }).then((result) => {
-            if (result.isConfirmed) {
-                document.getElementById('resetPasswordForm').submit();
-            }
-        })
+    function updateResortInfo(select) {
+        const opt = select.options[select.selectedIndex];
+        const box = document.getElementById('resortInfoBox');
+
+        if (!select.value) {
+            box.style.display = 'none';
+            return;
+        }
+
+        document.getElementById('resortInfoNama').textContent    = opt.text.split('—')[0].trim();
+        document.getElementById('resortInfoKode').textContent    = opt.dataset.kode ?? '';
+        document.getElementById('resortInfoWilayah').textContent = opt.dataset.wilayah ? '· ' + opt.dataset.wilayah : '';
+        box.style.display = 'block';
     }
 
-    // Confirm delete
-    function confirmDelete() {
-        Swal.fire({
-            title: 'Hapus Keanggotaan?',
-            text: "Data pribadi, riwayat simpanan, serta status kredit atas nama anggota ini akan dilenyapkan dari basis data secara permanen!",
-            icon: 'error',
-            showCancelButton: true,
-            confirmButtonColor: '#EF4444',
-            cancelButtonColor: '#94A3B8',
-            confirmButtonText: 'Saya Perintah, Hapus',
-            cancelButtonText: 'Urungkan niat',
-            customClass: {
-                confirmButton: 'btn btn-danger px-4 py-2 mx-2',
-                cancelButton: 'btn btn-secondary px-4 py-2 mx-2'
-            },
-            buttonsStyling: false
-        }).then((result) => {
-            if (result.isConfirmed) {
-                document.getElementById('deleteForm').submit();
-            }
-        })
-    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const sel = document.getElementById('resort_id');
+        if (sel && sel.value) updateResortInfo(sel);
+    });
 </script>
 @endsection

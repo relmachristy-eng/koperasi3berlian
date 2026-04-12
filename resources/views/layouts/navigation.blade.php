@@ -51,6 +51,12 @@
                             <i class="fas fa-exchange-alt nav-icon"></i> Transaksi
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('admin.resort.*') ? 'active' : '' }}"
+                           href="{{ route('admin.resort.index') }}">
+                            <i class="fas fa-users nav-icon"></i> Resort
+                        </a>
+                    </li>
                 </ul>
 
             {{-- Anggota Nav --}}

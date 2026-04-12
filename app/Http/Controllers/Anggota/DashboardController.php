@@ -3,37 +3,39 @@
 namespace App\Http\Controllers\Anggota;
 
 use App\Http\Controllers\Controller;
-use App\Models\Simpanan;
-use App\Models\Pinjaman;
-use App\Models\Transaksi;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        $user = Auth::user();
-        $anggota = $user->anggota;
+        $user    = Auth::user();
+        $anggota = $user->anggota->load('resort'); // eager load resort
 
-        $totalSimpanan = $anggota->total_simpanan;
-        
+        $totalSimpanan = $anggota->simpanans()->sum('jumlah');
+
         $totalPinjaman = $anggota->pinjamans()
             ->where('status', 'disetujui')
             ->sum('jumlah');
 
-        $pinjamanAktif = $anggota->pinjaman_aktif;
+        // Selalu return Collection, tidak pernah null
+        $pinjamanAktif = $anggota->pinjamans()
+            ->whereIn('status', ['disetujui', 'berjalan'])
+            ->get();
 
-        $simpananPerJenis = Simpanan::where('anggota_id', $anggota->id)
-            ->select('jenis_simpanan', \DB::raw('SUM(jumlah) as total'))
+        $simpananPerJenis = $anggota->simpanans()
+            ->select('jenis_simpanan', DB::raw('SUM(jumlah) as total'))
             ->groupBy('jenis_simpanan')
             ->get();
 
-        $riwayatTransaksi = Transaksi::where('anggota_id', $anggota->id)
+        $riwayatTransaksi = $anggota->transaksis()
             ->latest()
             ->limit(10)
             ->get();
 
         return view('anggota.dashboard', compact(
+            'anggota',
             'totalSimpanan',
             'totalPinjaman',
             'pinjamanAktif',

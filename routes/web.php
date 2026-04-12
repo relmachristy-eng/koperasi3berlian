@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\AnggotaController as AdminAnggotaController;
+use App\Http\Controllers\Admin\ResortController as AdminResortController;
 use App\Http\Controllers\Admin\PinjamanController as AdminPinjamanController;
 use App\Http\Controllers\Admin\SimpananController as AdminSimpananController;
 use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
@@ -57,6 +58,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/anggota/{id}/reset-password', [AdminAnggotaController::class, 'resetPassword'])->name('anggota.reset-password');
     Route::get('/anggota/{id}/detail', [AdminAnggotaController::class, 'getDetail'])->name('anggota.detail');
     Route::put('/anggota/{id}/toggle-status', [AdminAnggotaController::class, 'toggleStatus'])->name('anggota.toggle-status');
+
+    // RESORT
+    Route::resource('resort', AdminResortController::class)->parameters(['resort' => 'resort']);
+    Route::get('/resort-list', [AdminResortController::class, 'listAktif'])->name('resort.list-aktif');
 
     // PINJAMAN — route spesifik HARUS di atas {id}
     Route::get('/pinjaman', [AdminPinjamanController::class, 'index'])->name('pinjaman.index');

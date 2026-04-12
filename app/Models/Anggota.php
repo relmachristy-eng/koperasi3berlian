@@ -10,18 +10,36 @@ class Anggota extends Model
     use HasFactory;
 
     protected $table = 'anggotas';
-    
+
     protected $fillable = [
-        'user_id', 'nik', 'alamat', 'no_hp', 'tanggal_daftar', 'status_keuangan', 'catatan_sistem'
+        'user_id',
+        'resort_id',
+        'nik',
+        'tempat_lahir',
+        'tanggal_lahir',
+        'jenis_kelamin',
+        'alamat',
+        'no_hp',
+        'pekerjaan',
+        'foto',
+        'tanggal_daftar',
     ];
 
     protected $casts = [
-        'tanggal_daftar' => 'date'
+        'tanggal_lahir'  => 'date',
+        'tanggal_daftar' => 'date',
     ];
+
+    // ==================== RELASI ====================
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function resort()
+    {
+        return $this->belongsTo(Resort::class);
     }
 
     public function simpanans()
@@ -39,24 +57,48 @@ class Anggota extends Model
         return $this->hasMany(Transaksi::class);
     }
 
-    public function getTotalSimpananAttribute()
+    // ==================== ACCESSOR ====================
+
+    public function getNamaAttribute(): string
+    {
+        return $this->user?->name ?? '-';
+    }
+
+    public function getFotoUrlAttribute(): string
+    {
+        return $this->foto
+            ? asset('storage/' . $this->foto)
+            : asset('images/default-avatar.png');
+    }
+
+    public function getTotalSimpananAttribute(): float
     {
         return $this->simpanans()->sum('jumlah');
     }
 
-    public function getTotalPinjamanAttribute()
+    public function getTotalPinjamanAttribute(): float
     {
-        return $this->pinjamans()->where('status', 'disetujui')->sum('jumlah');
+        return $this->pinjamans()->sum('jumlah');
     }
 
-    public function getPinjamanAktifAttribute()
+    public function getJenisKelaminLabelAttribute(): string
     {
-        return $this->pinjamans()
-            ->where('status', 'disetujui')
-            ->where('jumlah', '>', function($query) {
-                $query->selectRaw('COALESCE(SUM(jumlah_bayar), 0)')
-                    ->from('angsurans')
-                    ->whereColumn('pinjaman_id', 'pinjamans.id');
-            })->get();
+        return match ($this->jenis_kelamin) {
+            'L' => 'Laki-laki',
+            'P' => 'Perempuan',
+            default => '-',
+        };
+    }
+
+    // ==================== SCOPE ====================
+
+    public function scopeAktif($query)
+    {
+        return $query->whereHas('user', fn($q) => $q->where('is_active', true));
+    }
+
+    public function scopeByResort($query, $resortId)
+    {
+        return $query->where('resort_id', $resortId);
     }
 }
