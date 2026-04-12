@@ -28,6 +28,11 @@ class Resort extends Model
         return $this->hasMany(Anggota::class);
     }
 
+    public function pinjamans()
+    {
+        return $this->hasManyThrough(Pinjaman::class, Anggota::class);
+    }
+
     public function getTotalAnggotaAttribute()
     {
         return $this->anggotas()->count();

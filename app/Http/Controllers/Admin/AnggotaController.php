@@ -26,7 +26,9 @@ class AnggotaController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Anggota::with(['user', 'resort']);
+        $query = Anggota::with(['user', 'resort'])
+            ->withSum('pinjamans', 'jumlah')
+            ->withSum('pinjamans', 'sisa_pinjaman');
 
         // Search filter
         if ($request->filled('search')) {

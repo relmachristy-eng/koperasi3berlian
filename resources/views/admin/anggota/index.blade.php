@@ -220,6 +220,8 @@
                             <th class="ps-4">Anggota</th>
                             <th>Kontak</th>
                             <th>Tgl Daftar</th>
+                            <th>Total Pinjaman</th>
+                            <th>Sisa Pembayaran</th>
                             <th>Status Keanggotaan</th>
                             <th>Status Pembayaran</th>
                             <th class="text-center pe-4">Aksi Konfigurasi</th>
@@ -247,6 +249,12 @@
                             </td>
                             <td>
                                 <span style="font-weight:600; font-size:0.85rem; color:#475569;">{{ $anggota->tanggal_daftar->format('d M Y') }}</span>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark" style="font-size: 0.85rem;">Rp {{ number_format($anggota->pinjamans_sum_jumlah ?? 0, 0, ',', '.') }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-bold" style="color: #d946ef; font-size: 0.85rem;">Rp {{ number_format($anggota->pinjamans_sum_sisa_pinjaman ?? 0, 0, ',', '.') }}</div>
                             </td>
                             <td>
                                 @if($anggota->user->is_active ?? true)
@@ -292,7 +300,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="text-center py-5">
+                            <td colspan="8" class="text-center py-5">
                                 <div style="width:70px; height:70px; border-radius:20px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem;">
                                     <i class="fas fa-users-slash fa-2x text-muted"></i>
                                 </div>

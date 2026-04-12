@@ -128,6 +128,8 @@
                             <th>Nama Resort</th>
                             <th>Wilayah</th>
                             <th>Jumlah Anggota</th>
+                            <th>Total Pinjaman</th>
+                            <th>Sisa Pembayaran</th>
                             <th>Status</th>
                             <th>Keterangan</th>
                             <th class="text-center pe-4">Aksi</th>
@@ -154,6 +156,12 @@
                                    class="text-decoration-none fw-bold" style="color:#6D28D9;">
                                     <i class="fas fa-users me-1"></i>{{ $resort->anggotas_count }} anggota
                                 </a>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark">Rp {{ number_format($resort->pinjamans_sum_jumlah ?? 0, 0, ',', '.') }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-bold" style="color: #d946ef;">Rp {{ number_format($resort->pinjamans_sum_sisa_pinjaman ?? 0, 0, ',', '.') }}</div>
                             </td>
                             <td>
                                 @if($resort->is_active)
@@ -183,7 +191,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="7" class="text-center py-5">
+                            <td colspan="9" class="text-center py-5">
                                 <div style="width:70px;height:70px;border-radius:20px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;">
                                     <i class="fas fa-map-marker-slash fa-2x text-muted"></i>
                                 </div>

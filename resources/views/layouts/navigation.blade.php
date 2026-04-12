@@ -54,7 +54,7 @@
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('admin.resort.*') ? 'active' : '' }}"
                            href="{{ route('admin.resort.index') }}">
-                            <i class="fas fa-users nav-icon"></i> Resort
+                            <i class="fas fa-map-marked-alt nav-icon"></i> Resort
                         </a>
                     </li>
                 </ul>

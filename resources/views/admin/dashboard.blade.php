@@ -126,6 +126,90 @@
     
     .table-modern td:first-child, .table-modern th:first-child { border-radius: 10px 0 0 10px; }
     .table-modern td:last-child, .table-modern th:last-child { border-radius: 0 10px 10px 0; }
+
+    /* Resort Card */
+    .resort-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(139, 92, 246, 0.15) !important;
+        border-color: rgba(139, 92, 246, 0.4) !important;
+    }
+    .resort-card:hover .go-icon {
+        transform: translateX(5px);
+        color: var(--fuchsia-500) !important;
+    }
+    .resort-card .avatar-group .avatar {
+        position: relative;
+        z-index: 2;
+        transition: transform 0.2s;
+    }
+    .resort-card .avatar-group .avatar:hover {
+        z-index: 3;
+        transform: translateY(-2px);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .dashboard-header {
+            padding: 1.25rem;
+            text-align: center;
+        }
+        .dashboard-header > .d-flex {
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+        .dashboard-header .justify-content-between {
+            justify-content: center !important;
+        }
+        .dashboard-header .text-right, .dashboard-header [style*="text-align: right"] {
+            text-align: center !important;
+        }
+        .dashboard-header h2 {
+            font-size: 1.5rem;
+        }
+        .display-6 {
+            font-size: 2rem;
+        }
+        .dashboard-icon-bg {
+            font-size: 5rem;
+            right: -5px;
+            bottom: -5px;
+        }
+        .chart-container-modern {
+            height: 250px;
+        }
+        .panel-header {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 12px;
+        }
+        .panel-header .btn {
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+        }
+        .table-responsive {
+            border-radius: 10px;
+        }
+        .table-modern td, .table-modern th {
+            padding: 10px;
+            white-space: nowrap;
+        }
+        .resort-card .d-flex.justify-content-between.align-items-center.mb-3 {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 10px;
+        }
+        .section-header-wrap {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 12px;
+        }
+        .section-header-wrap .btn {
+            width: 100%;
+        }
+    }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 @endsection
@@ -135,18 +219,18 @@
     
     <!-- Header -->
     <div class="dashboard-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-        <div class="d-flex align-items-center gap-3">
-            <div style="width: 55px; height: 55px; border-radius: 16px; background: linear-gradient(135deg, var(--violet-600), var(--fuchsia-500)); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);">
+        <div class="d-flex align-items-center gap-3 flex-column flex-md-row">
+            <div style="width: 55px; height: 55px; border-radius: 16px; background: linear-gradient(135deg, var(--violet-600), var(--fuchsia-500)); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4); flex-shrink: 0;">
                 <i class="fas fa-chart-pie"></i>
             </div>
-            <div>
+            <div class="text-center text-md-start">
                 <h2 class="mb-0" style="font-family: 'Outfit', sans-serif; font-weight: 800; color: var(--purple-deep);">Control Panel Utama</h2>
                 <p class="mb-0" style="font-size: 0.9rem; color: var(--text-muted); margin-top: 2px;">
                     Sistem Manajemen Pusat Koperasi Tiga Berlian
                 </p>
             </div>
         </div>
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3 flex-column flex-md-row mt-3 mt-md-0">
             <div style="text-align: right;">
                 <p class="mb-0" style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Status Sistem</p>
                 <div style="font-weight: 700; color: var(--violet-500); font-size: 1.1rem;"><i class="fas fa-circle text-success" style="font-size: 0.5rem; vertical-align: middle;"></i> Aktif & Optimal</div>
@@ -245,6 +329,88 @@
                     </div>
                     <i class="fas fa-award dashboard-icon-bg" style="color: #10B981;"></i>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resort / Wilayah Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-3 section-header-wrap">
+                <h5 class="fw-bold mb-0" style="color: var(--purple-deep); font-family: 'Outfit', sans-serif;">
+                    <i class="fas fa-map-marked-alt me-2" style="color: var(--violet-500);"></i> Daftar Resort & Wilayah
+                </h5>
+                <a href="{{ route('admin.resort.index') }}" class="btn btn-sm px-3" style="background: rgba(139, 92, 246, 0.1); color: var(--violet-600); border-radius: 8px; font-weight: 600; box-shadow: 0 4px 6px rgba(139, 92, 246, 0.05); transition: all 0.3s ease;">
+                    Kelola Resort
+                </a>
+            </div>
+            
+            <div class="row g-3">
+                @forelse($resorts as $resort)
+                <div class="col-xl-3 col-lg-4 col-md-6 mb-2">
+                    <a href="{{ route('admin.anggota.index', ['resort_id' => $resort->id]) }}" class="text-decoration-none">
+                        <div class="card h-100 resort-card" style="border-radius: 16px; border: 1px solid rgba(139, 92, 246, 0.15); box-shadow: 0 4px 15px rgba(0,0,0,0.02); transition: all 0.3s ease; background: white; overflow: hidden; position: relative;">
+                            <!-- Top Accent Line -->
+                            <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--violet-500), var(--fuchsia-500));"></div>
+                            
+                            <div class="card-body p-4 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div class="resort-icon-wrap" style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(217, 70, 239, 0.1)); display: flex; align-items: center; justify-content: center; color: var(--violet-600); font-size: 1.25rem;">
+                                        <i class="fas fa-building"></i>
+                                    </div>
+                                    <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #059669; border-radius: 6px; padding: 5px 8px; font-weight: 600;">
+                                        Aktif
+                                    </span>
+                                </div>
+                                
+                                <h6 class="fw-bold mb-1 text-dark text-truncate" title="{{ $resort->nama_resort }}" style="font-family: 'Outfit', sans-serif; font-size: 1.1rem; line-height: 1.3;">{{ $resort->nama_resort }}</h6>
+                                <p class="text-muted small mb-3">Kode: <span class="fw-semibold">{{ $resort->kode_resort }}</span></p>
+                                
+                                <div class="mb-3" style="background: rgba(248, 250, 252, 0.8); border-radius: 10px; padding: 12px; border: 1px solid rgba(226, 232, 240, 0.8);">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;"><i class="fas fa-hand-holding-usd text-warning me-1"></i> Pinjaman Beredar</span>
+                                        <span class="fw-bold" style="font-size: 0.85rem; color: var(--text-primary);">Rp {{ number_format($resort->pinjamans_sum_jumlah ?? 0, 0, ',', '.') }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;"><i class="fas fa-file-invoice-dollar text-danger me-1"></i> Sisa Pembayaran</span>
+                                        <span class="fw-bold" style="font-size: 0.85rem; color: var(--fuchsia-600);">Rp {{ number_format($resort->pinjamans_sum_sisa_pinjaman ?? 0, 0, ',', '.') }}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex align-items-center justify-content-between mt-auto pt-3" style="border-top: 1px dashed rgba(139, 92, 246, 0.2);">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-group me-2 d-flex">
+                                            @if($resort->anggotas_count > 0)
+                                                <div class="avatar avatar-sm rounded-circle shadow-sm" style="width: 28px; height: 28px; background: rgba(139, 92, 246, 0.15); border: 2px solid white; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--violet-700);"><i class="fas fa-user"></i></div>
+                                                @if($resort->anggotas_count > 1)
+                                                <div class="avatar avatar-sm rounded-circle shadow-sm" style="width: 28px; height: 28px; background: rgba(217, 70, 239, 0.15); border: 2px solid white; margin-left: -12px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--fuchsia-700);"><i class="fas fa-user-friends"></i></div>
+                                                @endif
+                                            @else
+                                                <div class="avatar avatar-sm rounded-circle shadow-sm" style="width: 28px; height: 28px; background: #F1F5F9; border: 2px solid white; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; color: #94A3B8;"><i class="fas fa-user-slash"></i></div>
+                                            @endif
+                                        </div>
+                                        <span class="fw-bold" style="color: var(--violet-600); font-size: 0.95rem;">
+                                            {{ $resort->anggotas_count }} <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">Anggota</span>
+                                        </span>
+                                    </div>
+                                    <div class="go-icon" style="color: var(--violet-400); font-size: 1.1rem; transition: all 0.3s ease;">
+                                        <i class="fas fa-arrow-circle-right"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                @empty
+                <div class="col-12">
+                    <div class="alert alert-info border-0 d-flex align-items-center" style="background: rgba(14, 165, 233, 0.05); color: #0284C7; border-radius: 12px;">
+                        <i class="fas fa-info-circle fs-4 me-3"></i>
+                        <div>
+                            Belum ada resort yang ditambahkan. Silakan kelola resort di menu yang tersedia.
+                        </div>
+                    </div>
+                </div>
+                @endforelse
             </div>
         </div>
     </div>

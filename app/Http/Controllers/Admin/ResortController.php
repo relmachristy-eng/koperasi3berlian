@@ -11,7 +11,9 @@ class ResortController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Resort::withCount('anggotas');
+        $query = Resort::withCount('anggotas')
+            ->withSum('pinjamans', 'jumlah')
+            ->withSum('pinjamans', 'sisa_pinjaman');
 
         if ($request->filled('search')) {
             $search = $request->search;

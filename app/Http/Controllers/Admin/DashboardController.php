@@ -7,6 +7,7 @@ use App\Models\Anggota;
 use App\Models\Simpanan;
 use App\Models\Pinjaman;
 use App\Models\Transaksi;
+use App\Models\Resort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -53,6 +54,13 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
+        $resorts = Resort::withCount('anggotas')
+            ->withSum('pinjamans', 'jumlah')
+            ->withSum('pinjamans', 'sisa_pinjaman')
+            ->where('is_active', true)
+            ->orderBy('nama_resort', 'asc')
+            ->get();
+
         return view('admin.dashboard', compact(
             'totalAnggota',
             'totalSimpanan',
@@ -60,7 +68,8 @@ class DashboardController extends Controller
             'totalPinjamanLunas',
             'simpananPerBulan',
             'pinjamanPerBulan',
-            'transaksiTerbaru'
+            'transaksiTerbaru',
+            'resorts'
         ));
     }
 }
